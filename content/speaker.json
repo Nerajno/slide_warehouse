@@ -26,10 +26,12 @@
     "recordingUrl": null
   },
   "pipeline": [
-    { "name": "Orlando Code Camp 2026", "location": "Orlando, FL", "date": "2026-04-01", "status": "delivered" },
-    { "name": "DevNexus 2026", "location": "Atlanta, GA", "date": "2026-03-01", "status": "delivered" },
-    { "name": "Connect.Tech 2025", "location": "Atlanta, GA", "date": "2025-10-01", "status": "delivered" },
-    { "name": "Nebraska.Code() 2026", "location": "Lincoln, NE", "date": "2026-07-17", "status": "confirmed" },
-    { "name": "Connect.Tech 2026", "location": "Atlanta, GA", "date": "2026-10-01", "status": "cfp-open" }
+    { "name": "Dawn Conferences 2027", "location": "Amsterdam, NL", "date": "2027-03-16", "status": "submitted" },
+    { "name": "Devnexus 2027", "location": "Atlanta, GA", "date": "2027-03-29", "status": "confirmed" },
+    { "name": "CodeMash Great Lakes 2027", "location": "Sandusky, OH", "date": "2027-01-12", "status": "confirmed" },
+    { "name": "JCON USA @ IBM TechXchange 2026", "location": "Atlanta, GA", "date": "2026-10-26", "status": "delivered" },
+    { "name": "TechBash 2026", "location": "Mount Pocono, PA", "date": "2026-10-01", "status": "delivered" },
+    { "name": "The Commit Your Code Conference 2026", "location": "Dallas, TX", "date": "2026-09-01", "status": "delivered" },
+    { "name": "Nebraska.Code() 2026", "location": "Lincoln, NE", "date": "2026-07-17", "status": "delivered" }
   ]
 }

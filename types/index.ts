@@ -100,7 +100,7 @@ export interface ConferenceEvent {
   conference: string;
   date: string;
   location: string;
-  status: 'delivered' | 'confirmed' | 'cfp-open';
+  status: 'delivered' | 'confirmed' | 'cfp-open' | 'submitted';
   year: number;
 }
 

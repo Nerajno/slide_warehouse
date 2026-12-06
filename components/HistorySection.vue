@@ -14,6 +14,7 @@ const STATUS_LABEL: Record<string, string> = {
   delivered:  'Delivered',
   confirmed:  'Confirmed',
   'cfp-open': 'CFP open',
+  submitted:  'In evaluation',
 }
 
 const isForthcoming = (status: string) => status !== 'delivered'
@@ -24,7 +25,16 @@ const byYear = computed(() => {
     if (!map.has(event.year)) map.set(event.year, [])
     map.get(event.year)!.push(event)
   }
+  for (const list of map.values()) list.sort((a, b) => b.date.localeCompare(a.date))
   return [...map.entries()].sort((a, b) => b[0] - a[0])
+})
+
+const yearSpan = computed(() => {
+  const years = historyList.value.map(e => e.year)
+  if (!years.length) return ''
+  const lo = Math.min(...years)
+  const hi = Math.max(...years)
+  return lo === hi ? `${lo}` : `${lo}–${hi}`
 })
 </script>
 
@@ -36,7 +46,7 @@ const byYear = computed(() => {
   >
     <div class="max-w-page mx-auto">
       <div class="max-w-2xl">
-        <h2 id="history-heading" class="sw-section-head">2025–2026 Circuit</h2>
+        <h2 id="history-heading" class="sw-section-head">{{ yearSpan ? `${yearSpan} Circuit` : 'Speaking Circuit' }}</h2>
         <p class="sw-section-lede mt-5">
           From Atlanta to Lincoln — conferences, meetups, and community events across the US.
         </p>
