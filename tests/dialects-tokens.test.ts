@@ -53,6 +53,16 @@ describe('Dialects teach tokens', () => {
     expect(css.match(/--sw-focus-ring:[^;]*;/g)?.join('')).not.toContain('transparent')
   })
 
+  it('filled controls separate the ring from the fill with a bg-coloured offset', () => {
+    // The ring equals --sw-primary-solid, so it must sit on the page bg, not the fill.
+    const read = (p: string) => readFileSync(resolve(__dirname, '..', p), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+    const btn = read('assets/css/component.css').match(/\.sw-btn\s*\{[^}]*\}/)?.[0] ?? ''
+    expect(btn).toContain('focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--sw-bg)]')
+    expect(read('components/SkipLink.vue')).toContain('focus:ring-offset-2 focus:ring-offset-[var(--sw-bg)]')
+    expect(read('pages/decks/[id].vue')).toMatch(/href="#after-deck"[^>]*focus-visible:ring-offset-2 focus-visible:ring-offset-\[var\(--sw-bg\)\]/)
+    expect(read('assets/css/tokens.css')).toMatch(/\.skip-link:focus\s*\{[^}]*box-shadow:\s*0 0 0 2px var\(--sw-bg\),\s*0 0 0 5px var\(--sw-focus-ring\)/)
+  })
+
   it('the site runs on the teach surface', () => {
     const config = readFileSync(resolve(__dirname, '../nuxt.config.ts'), 'utf8')
     expect(config).toMatch(/'data-surface':\s*'teach'/)

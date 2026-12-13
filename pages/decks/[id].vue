@@ -209,7 +209,7 @@ defineOgImage({
     -->
     <a
       href="#after-deck"
-      class="scroll-mt-16 sr-only focus:not-sr-only focus:absolute focus:z-50 focus:m-2 focus:px-4 focus:py-2 focus:rounded-btn focus:bg-[var(--sw-primary-solid)] focus:text-[var(--sw-on-primary)] focus:outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--sw-focus-ring)]"
+      class="scroll-mt-16 sr-only focus:not-sr-only focus:absolute focus:z-50 focus:m-2 focus:px-4 focus:py-2 focus:rounded-btn focus:bg-[var(--sw-primary-solid)] focus:text-[var(--sw-on-primary)] focus:outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--sw-focus-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--sw-bg)]"
     >Skip past presentation</a>
     <!--
       The viewer gets a fixed viewport-relative height rather than the page
