@@ -63,6 +63,14 @@ describe('Dialects teach tokens', () => {
     expect(read('assets/css/tokens.css')).toMatch(/\.skip-link:focus\s*\{[^}]*box-shadow:\s*0 0 0 2px var\(--sw-bg\),\s*0 0 0 5px var\(--sw-focus-ring\)/)
   })
 
+  it('the focused skip link stacks above the sticky nav', () => {
+    // The nav is fixed at z-sticky; a lower skip link is hidden under it (#87).
+    const z = (readFileSync(resolve(__dirname, '../tailwind.config.ts'), 'utf8').match(/zIndex:\s*\{[^}]*\}/)?.[0] ?? '')
+    const layer = (k: string) => Number(z.match(new RegExp(`${k}:\\s*'(\\d+)'`))?.[1])
+    const skip = readFileSync(resolve(__dirname, '../components/SkipLink.vue'), 'utf8').match(/focus:z-(\w+)/)?.[1] ?? ''
+    expect(layer(skip)).toBeGreaterThan(layer('sticky'))
+  })
+
   it('the site runs on the teach surface', () => {
     const config = readFileSync(resolve(__dirname, '../nuxt.config.ts'), 'utf8')
     expect(config).toMatch(/'data-surface':\s*'teach'/)
