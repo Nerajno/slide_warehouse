@@ -32,6 +32,10 @@ const PAIRS: [string, string, number][] = [
   ['--sw-warning', '--sw-surface', UI],
   ['--sw-danger', '--sw-surface', UI],
   ['--sw-border-2', '--sw-surface', UI],         // input edges
+  // Focus ring on every surface and topic swatch (SC 1.4.11 / 2.4.13). Not
+  // checked on --sw-primary-solid: it is the same teal, so fills need an offset.
+  ...['--sw-bg', '--sw-surface', '--sw-surface-2', ...['blue', 'cyan', 'violet', 'slate', 'magenta'].map(t => `--tag-${t}-bg`)]
+    .map(b => ['--sw-focus-ring', b, UI] as [string, string, number]),
 ]
 
 describe('Dialects teach tokens', () => {
@@ -41,6 +45,31 @@ describe('Dialects teach tokens', () => {
       expect(contrast(c(fg), c(bg))).toBeGreaterThanOrEqual(min)
     })
   }
+
+  it('the focus ring is opaque', () => {
+    // resolveColours throws on any colour with alpha < 1.
+    for (const mode of ['light', 'dark'] as const) expect(resolveColours(mode)('--sw-focus-ring')).toMatch(/^#[0-9a-f]{6}$/)
+    const css = readFileSync(resolve(__dirname, '../assets/css/tokens.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+    expect(css.match(/--sw-focus-ring:[^;]*;/g)?.join('')).not.toContain('transparent')
+  })
+
+  it('filled controls separate the ring from the fill with a bg-coloured offset', () => {
+    // The ring equals --sw-primary-solid, so it must sit on the page bg, not the fill.
+    const read = (p: string) => readFileSync(resolve(__dirname, '..', p), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+    const btn = read('assets/css/component.css').match(/\.sw-btn\s*\{[^}]*\}/)?.[0] ?? ''
+    expect(btn).toContain('focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--sw-bg)]')
+    expect(read('components/SkipLink.vue')).toContain('focus:ring-offset-2 focus:ring-offset-[var(--sw-bg)]')
+    expect(read('pages/decks/[id].vue')).toMatch(/href="#after-deck"[^>]*focus-visible:ring-offset-2 focus-visible:ring-offset-\[var\(--sw-bg\)\]/)
+    expect(read('assets/css/tokens.css')).toMatch(/\.skip-link:focus\s*\{[^}]*box-shadow:\s*0 0 0 2px var\(--sw-bg\),\s*0 0 0 5px var\(--sw-focus-ring\)/)
+  })
+
+  it('the focused skip link stacks above the sticky nav', () => {
+    // The nav is fixed at z-sticky; a lower skip link is hidden under it (#87).
+    const z = (readFileSync(resolve(__dirname, '../tailwind.config.ts'), 'utf8').match(/zIndex:\s*\{[^}]*\}/)?.[0] ?? '')
+    const layer = (k: string) => Number(z.match(new RegExp(`${k}:\\s*'(\\d+)'`))?.[1])
+    const skip = readFileSync(resolve(__dirname, '../components/SkipLink.vue'), 'utf8').match(/focus:z-(\w+)/)?.[1] ?? ''
+    expect(layer(skip)).toBeGreaterThan(layer('sticky'))
+  })
 
   it('the site runs on the teach surface', () => {
     const config = readFileSync(resolve(__dirname, '../nuxt.config.ts'), 'utf8')
