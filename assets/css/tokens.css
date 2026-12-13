@@ -72,8 +72,10 @@
   --sw-warning-bg:     color-mix(in oklch, var(--warning) 16%, var(--bg-card));
   --sw-warning-text:   color-mix(in oklch, var(--warning) 50%, var(--text-strong));
 
-  /* Focus */
-  --sw-focus-ring:     color-mix(in oklch, var(--focus) 40%, transparent);
+  /* Focus — opaque so it holds 3:1 (SC 1.4.11 / 2.4.13) on every surface and
+     topic swatch: light ≥5.54:1, dark ≥6.30:1. It equals --sw-primary-solid
+     (1:1), so filled controls need a ring offset to separate the two. */
+  --sw-focus-ring:     var(--focus);
 
   /* Elevation — the spine's hue-tinted shadows */
   --sw-card-hover:     var(--shadow-md);

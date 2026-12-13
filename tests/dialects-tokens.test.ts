@@ -32,6 +32,10 @@ const PAIRS: [string, string, number][] = [
   ['--sw-warning', '--sw-surface', UI],
   ['--sw-danger', '--sw-surface', UI],
   ['--sw-border-2', '--sw-surface', UI],         // input edges
+  // Focus ring on every surface and topic swatch (SC 1.4.11 / 2.4.13). Not
+  // checked on --sw-primary-solid: it is the same teal, so fills need an offset.
+  ...['--sw-bg', '--sw-surface', '--sw-surface-2', ...['blue', 'cyan', 'violet', 'slate', 'magenta'].map(t => `--tag-${t}-bg`)]
+    .map(b => ['--sw-focus-ring', b, UI] as [string, string, number]),
 ]
 
 describe('Dialects teach tokens', () => {
@@ -41,6 +45,13 @@ describe('Dialects teach tokens', () => {
       expect(contrast(c(fg), c(bg))).toBeGreaterThanOrEqual(min)
     })
   }
+
+  it('the focus ring is opaque', () => {
+    // resolveColours throws on any colour with alpha < 1.
+    for (const mode of ['light', 'dark'] as const) expect(resolveColours(mode)('--sw-focus-ring')).toMatch(/^#[0-9a-f]{6}$/)
+    const css = readFileSync(resolve(__dirname, '../assets/css/tokens.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+    expect(css.match(/--sw-focus-ring:[^;]*;/g)?.join('')).not.toContain('transparent')
+  })
 
   it('the site runs on the teach surface', () => {
     const config = readFileSync(resolve(__dirname, '../nuxt.config.ts'), 'utf8')
