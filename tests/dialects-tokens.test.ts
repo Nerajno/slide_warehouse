@@ -71,6 +71,15 @@ describe('Dialects teach tokens', () => {
     expect(layer(skip)).toBeGreaterThan(layer('sticky'))
   })
 
+  it('deck page: every outline-none in the tab order brings the focus ring', () => {
+    // Underline-only focus on the breadcrumbs and Back link failed SC 2.4.7 (#98).
+    // tabindex="-1" targets are focused by script only, never by Tab, so they are exempt.
+    const vue = readFileSync(resolve(__dirname, '../pages/decks/[id].vue'), 'utf8')
+    const tags = [...vue.matchAll(/<[a-zA-Z][^>]*\bclass="[^"]*outline-none[^"]*"[^>]*>/g)].map(m => m[0]).filter(t => !t.includes('tabindex="-1"'))
+    expect(tags.length).toBeGreaterThanOrEqual(4)
+    for (const t of tags) expect(t).toContain('ring-[var(--sw-focus-ring)]')
+  })
+
   it('the site runs on the teach surface', () => {
     const config = readFileSync(resolve(__dirname, '../nuxt.config.ts'), 'utf8')
     expect(config).toMatch(/'data-surface':\s*'teach'/)

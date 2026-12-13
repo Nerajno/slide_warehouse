@@ -139,9 +139,9 @@ defineOgImage({
     <!-- Breadcrumb -->
     <nav aria-label="Breadcrumb" class="px-4 py-2 border-b border-[var(--sw-border)] bg-[var(--sw-surface)]">
       <ol class="flex items-center gap-1.5 font-mono text-xs text-[var(--sw-text-3)]">
-        <li><NuxtLink to="/" class="inline-flex items-center justify-center min-h-[44px] px-1 hover:text-[var(--sw-text-1)] transition-colors focus-visible:outline-none focus-visible:underline">Home</NuxtLink></li>
+        <li><NuxtLink to="/" class="inline-flex items-center justify-center min-h-[44px] px-1 rounded hover:text-[var(--sw-text-1)] transition-colors focus-visible:underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--sw-focus-ring)]">Home</NuxtLink></li>
         <li aria-hidden="true"><span class="sw-breadcrumb__separator">/</span></li>
-        <li><NuxtLink to="/#decks" class="inline-flex items-center justify-center min-h-[44px] px-1 hover:text-[var(--sw-text-1)] transition-colors focus-visible:outline-none focus-visible:underline">Decks</NuxtLink></li>
+        <li><NuxtLink to="/#decks" class="inline-flex items-center justify-center min-h-[44px] px-1 rounded hover:text-[var(--sw-text-1)] transition-colors focus-visible:underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--sw-focus-ring)]">Decks</NuxtLink></li>
         <li aria-hidden="true"><span class="sw-breadcrumb__separator">/</span></li>
         <li class="text-[var(--sw-text-1)] truncate max-w-[200px]" aria-current="page">{{ deck.title }}</li>
       </ol>
@@ -153,7 +153,7 @@ defineOgImage({
       <!-- Left: back + title + event -->
       <div class="flex items-center gap-3 min-w-0">
         <NuxtLink to="/"
-          class="shrink-0 inline-flex items-center justify-center min-h-[44px] min-w-[44px] shrink-0 text-xs text-[var(--sw-text-3)] hover:text-[var(--sw-primary)] focus:outline-none focus:underline transition-colors">
+          class="shrink-0 inline-flex items-center justify-center min-h-[44px] min-w-[44px] shrink-0 text-xs text-[var(--sw-text-3)] rounded hover:text-[var(--sw-primary)] focus-visible:underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--sw-focus-ring)] transition-colors">
           ← Back
         </NuxtLink>
         <span class="text-[var(--sw-text-3)] shrink-0" aria-hidden="true">|</span>
