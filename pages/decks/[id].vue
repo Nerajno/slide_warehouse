@@ -263,8 +263,10 @@ defineOgImage({
         aria-describedby="deck-keyboard-hint"
         class="relative w-full h-full border-0" allow="fullscreen" @load="frameLoaded = true" @blur="deckFocused = false" />
     </div>
-    <!-- Hint text and the shortcuts dialog share utils/shortcuts.ts (issue 12). -->
-    <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-page-x py-2 border-b border-[var(--sw-border)] bg-[var(--sw-surface)]">
+    <!-- Hint text and the shortcuts dialog share utils/shortcuts.ts (issue 12).
+         On touch the row collapses to nothing (see the style block); the hint
+         <p> stays in the DOM so the iframe's aria-describedby still reads it. -->
+    <div class="sw-hint-row flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-page-x py-2 border-b border-[var(--sw-border)] bg-[var(--sw-surface)]">
       <p id="deck-keyboard-hint" class="sw-keyboard-hint font-sans text-xs text-[var(--sw-text-3)]">
         <template v-for="(s, i) in HINT_SHORTCUTS" :key="s.label">
           <template v-if="i"> · </template>
@@ -305,3 +307,14 @@ defineOgImage({
     </section>
   </div>
 </template>
+
+<style scoped>
+/* On touch both children are out of flow (the hint is sr-only, the button is
+   hidden), so strip the row's padding and border and it collapses to zero
+   height instead of leaving an empty strip. Not display:none: the shortcuts
+   dialog sits inside this row and a hidden ancestor would stop it rendering
+   when a hardware keyboard presses `?`. */
+@media (pointer: coarse) {
+  .sw-hint-row { padding: 0; border: 0; }
+}
+</style>

@@ -209,4 +209,16 @@ describe('issue 12 hint row shares the same source', () => {
     expect(hits).toHaveLength(1)
     expect(hits[0]).toMatch(/^<p\b[^>]*id="deck-keyboard-hint"/)
   })
+
+  it('collapses the hint row on coarse pointers without hiding the dialog inside it', () => {
+    const src = readFileSync(resolve(__dirname, '../pages/decks/[id].vue'), 'utf8')
+    const row = src.match(/<div class="sw-hint-row\b[^"]*"[^>]*>[\s\S]*?<\/div>/)?.[0] ?? ''
+    expect(row).toContain('id="deck-keyboard-hint"')
+    expect(row).toContain('<KeyboardShortcuts />')
+    const rule = src.match(/@media \(pointer: coarse\)\s*\{\s*\.sw-hint-row\s*\{([^}]*)\}/)?.[1] ?? ''
+    expect(rule).toMatch(/padding:\s*0/)
+    expect(rule).toMatch(/border:\s*0/)
+    // A display:none ancestor would stop the modal rendering for a hardware keyboard's `?`.
+    expect(rule).not.toMatch(/display:\s*none/)
+  })
 })
