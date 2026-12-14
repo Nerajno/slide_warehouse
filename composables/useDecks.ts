@@ -1,4 +1,4 @@
-import type { Tag } from '~/types';
+import type { SearchParams, Tag } from '~/types';
 
 export function useDecks() {
   const store = useDeckStore();
@@ -11,7 +11,7 @@ export function useDecks() {
       const tags = String(route.query.tags).split(',') as Tag[];
       tags.forEach((t) => store.toggleTag(t));
     }
-    if (route.query.sort) store.setSort(route.query.sort as any);
+    if (route.query.sort) store.setSort(route.query.sort as SearchParams['sort']);
   });
 
   // Sync store changes to URL query params

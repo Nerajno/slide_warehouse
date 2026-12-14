@@ -11,7 +11,7 @@ describe('#20 OG URL global fallback', () => {
   it('global og:image fallback uses canonical domain, not Netlify preview URL', async () => {
     const { default: config } = await import('../nuxt.config')
     const headMeta = config.app?.head?.meta ?? []
-    const ogImageMeta = headMeta.find((m: any) => m.property === 'og:image')
+    const ogImageMeta = headMeta.find((m) => m?.property === 'og:image')
     expect(ogImageMeta).toBeDefined()
     const ogImageUrl = ogImageMeta?.content as string
     expect(ogImageUrl).not.toContain('.netlify.app')
@@ -22,7 +22,7 @@ describe('#20 OG URL global fallback', () => {
     const { default: config } = await import('../nuxt.config')
     const siteUrl = (config.runtimeConfig?.public?.siteUrl as string).replace(/\/$/, '')
     const headMeta = config.app?.head?.meta ?? []
-    const ogImageUrl = headMeta.find((m: any) => m.property === 'og:image')?.content as string
+    const ogImageUrl = headMeta.find((m) => m?.property === 'og:image')?.content as string
     expect(ogImageUrl.startsWith(siteUrl)).toBe(true)
   })
 })
