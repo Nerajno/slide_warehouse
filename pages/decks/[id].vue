@@ -219,8 +219,15 @@ defineOgImage({
       itself, so everything below it (Related Talks) is reachable. Previously
       the whole page was locked to calc(100vh - 56px) and that content sat
       outside the visible box.
+
+      Issue 106: the iframe's own outline is invisible from here, so show focus on
+      the wrapper. The ring sits on an ::after overlay (z-10, no pointer
+      events): an inset shadow on the wrapper itself would paint under the
+      full-size iframe child.
     -->
-    <div class="relative w-full bg-[var(--sw-surface-2)]" style="height: calc(100vh - 13.75rem); min-height: 420px;">
+    <div
+      class="relative w-full bg-[var(--sw-surface-2)] after:absolute after:inset-0 after:z-10 after:pointer-events-none focus-within:after:ring-[3px] focus-within:after:ring-inset focus-within:after:ring-[var(--sw-focus-ring)]"
+      style="height: calc(100vh - 13.75rem); min-height: 420px;">
       <div v-if="!frameLoaded" class="absolute inset-0 sw-skeleton rounded-none" aria-hidden="true" />
       <iframe
         :src="revealSrc" :title="`${deck.title} presentation`" sandbox="allow-scripts"
