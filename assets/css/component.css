@@ -209,7 +209,7 @@
     @apply font-sans text-sm text-[var(--sw-text-2)] leading-relaxed;
   }
 
-  /* Stretched link (#104): the title is the card's one link, and its ::after
+  /* Stretched link (issue 104): the title is the card's one link, and its ::after
      covers the card (the link itself is unpositioned, so the overlay sizes to
      .sw-deck-card). Controls that must stay clickable are relative + z-raised.
      The focus ring sits on the overlay, so it outlines the whole card. */

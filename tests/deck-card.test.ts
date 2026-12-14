@@ -97,6 +97,42 @@ describe('#105 one copy-link control', () => {
     expect(w.find('[role="status"]').text()).toBe('')
   })
 
+  it('keeps the fallback open while focus stays inside, closes when it leaves or on Esc', async () => {
+    mockClipboard(async () => { throw new Error('denied') })
+    const w = await mount()
+    const btn = w.find('button')
+    await btn.trigger('click')
+    await flushPromises()
+    const field = () => w.find('input[readonly]')
+    const outside = document.createElement('a')
+
+    // Focus moves from the field back to the button: still inside, stays open.
+    await field().trigger('focusout', { relatedTarget: btn.element })
+    expect(field().exists()).toBe(true)
+    // Plain blur with no new target (window switch): stays open.
+    await field().trigger('focusout', { relatedTarget: null })
+    expect(field().exists()).toBe(true)
+    // Focus leaves the control entirely: closes.
+    await field().trigger('focusout', { relatedTarget: outside })
+    expect(field().exists()).toBe(false)
+
+    // Reopen, then Esc closes.
+    await btn.trigger('click')
+    await flushPromises()
+    await field().trigger('keydown', { key: 'Escape' })
+    expect(field().exists()).toBe(false)
+
+    // Reopen, then a click outside closes; a click inside does not.
+    await btn.trigger('click')
+    await flushPromises()
+    field().element.dispatchEvent(new Event('pointerdown', { bubbles: true }))
+    await flushPromises()
+    expect(field().exists()).toBe(true)
+    document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }))
+    await flushPromises()
+    expect(field().exists()).toBe(false)
+  })
+
   it('no card or share source calls prompt(); home renders DeckCard', () => {
     for (const p of ['components/ShareButton.vue', 'components/DeckCard.vue', 'components/DecksSection.vue', 'composables/useCopyLink.ts']) {
       expect(src(p)).not.toContain('prompt(')

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * The one copy-link control (#105). Compact is the icon button on deck cards;
+ * The one copy-link control (issue 105). Compact is the icon button on deck cards;
  * full-size is the labelled button. Both copy the absolute URL, announce
  * "Link copied" politely, and fall back to an inline, pre-selected field
  * instead of a blocking prompt dialog.
@@ -15,6 +15,7 @@ const { copied, fallback, copy, dismiss } = useCopyLink()
 const btn = ref<HTMLButtonElement | null>(null)
 const field = ref<HTMLInputElement | null>(null)
 const fieldId = useId()
+const root = ref<HTMLElement | null>(null)
 
 // The name says which deck; the visible "Copy Link" text stays inside it (SC 2.5.3).
 const label = computed(() => {
@@ -33,10 +34,36 @@ function close() {
   dismiss()
   btn.value?.focus()
 }
+
+// Keep the fallback open while focus stays on the field or the button, so a
+// keyboard user can copy before it goes. A null relatedTarget (window blur,
+// click on blank space) is left to the outside-click handler.
+function onEsc(e: KeyboardEvent) {
+  if (!fallback.value) return
+  e.preventDefault()
+  close()
+}
+
+function onFocusOut(e: FocusEvent) {
+  const next = e.relatedTarget as Node | null
+  if (!next || root.value?.contains(next)) return
+  dismiss()
+}
+
+function onPointerDown(e: PointerEvent) {
+  if (root.value?.contains(e.target as Node)) return
+  dismiss()
+}
+
+watch(fallback, (url) => {
+  if (url) document.addEventListener('pointerdown', onPointerDown)
+  else document.removeEventListener('pointerdown', onPointerDown)
+})
+onBeforeUnmount(() => document.removeEventListener('pointerdown', onPointerDown))
 </script>
 
 <template>
-  <span class="relative inline-flex">
+  <span ref="root" class="relative inline-flex" @focusout="onFocusOut" @keydown.esc="onEsc">
     <button
       ref="btn"
       type="button"
@@ -72,8 +99,6 @@ function close() {
         :value="fallback"
         class="sw-input text-xs"
         @focus="field?.select()"
-        @blur="dismiss"
-        @keydown.esc.prevent="close"
       >
     </span>
   </span>

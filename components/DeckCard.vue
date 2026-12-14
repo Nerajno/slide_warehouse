@@ -3,7 +3,7 @@ import type { DeckFrontmatter } from '~/types'
 import { tagClass } from '~/types'
 
 /**
- * The one deck card (#105). `row` lays it out as the home list row (content
+ * The one deck card (issue 105). `row` lays it out as the home list row (content
  * left, meta and actions right from `sm`); the default stacks for grids.
  */
 const props = defineProps<{ deck: DeckFrontmatter; row?: boolean }>()
@@ -15,7 +15,7 @@ const length = computed(() => props.deck.tier ?? `${props.deck.durationMinutes}m
 
 <template>
   <!--
-    Stretched link (#104): the title is the card's only link; its ::after
+    Stretched link (issue 104): the title is the card's only link; its ::after
     covers the card, so the whole card is the target and the focus ring.
     Copy button, topic chips and description sit above it (relative + z-raised).
     No thumbnail: these decks have no rendered preview, the title is the artifact.
@@ -32,7 +32,8 @@ const length = computed(() => props.deck.tier ?? `${props.deck.durationMinutes}m
       <h3 class="sw-deck-card__title mb-1.5 text-pretty">
         <NuxtLink :to="href" class="sw-deck-card__link">{{ deck.title }}</NuxtLink>
       </h3>
-      <!-- Raised so its text stays selectable; clicks here don't open the deck. -->
+      <!-- Raised above the stretched link on purpose so its text stays selectable:
+           the description is deliberately not a link target. -->
       <p class="sw-deck-card__description relative z-raised text-pretty mb-3 max-w-2xl" :class="{ 'line-clamp-2': !row }">{{ deck.description }}</p>
       <!-- Each chip is raised (a.sw-tag is relative); blank row space stays with the card link. -->
       <div class="flex flex-wrap gap-1.5">
