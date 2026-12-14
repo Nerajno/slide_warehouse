@@ -1,4 +1,22 @@
 <script setup lang="ts">
+// Rendered by Satori, outside the page: no CSS variables, so the brand tokens
+// are inlined here. Dark (ink) theme, teach surface, resolved from OKLCH by
+// tests/helpers/resolve-tokens.ts — tests/og-image-brand.test.ts keeps them in sync.
+const c = {
+  bg: '#090f0c', // --sw-bg
+  surface: '#121a17', // --sw-surface
+  border: '#232b28', // --sw-border
+  text1: '#e8f1ed', // --sw-text-1
+  text2: '#c7d0cc', // --sw-text-2
+  text3: '#98a19d', // --sw-text-3
+  primary: '#54bb97', // --sw-primary
+}
+
+// Faces registered in nuxt.config.ts `ogImage.fonts`. The body face is the
+// first one registered, so it is Satori's default and needs no family here.
+const display = 'Fraunces'
+const mono = 'JetBrains Mono'
+
 defineProps<{
   title: string
   description?: string
@@ -7,41 +25,36 @@ defineProps<{
 </script>
 
 <template>
-  <div class="w-full h-full flex flex-col justify-between bg-gray-950 p-16" style="font-family: 'Plus Jakarta Sans', sans-serif;">
-    <!-- Header badge -->
-    <div class="flex items-center gap-3">
-      <div class="w-10 h-10 rounded-lg bg-emerald-500 flex items-center justify-center">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
-          <rect x="2" y="3" width="20" height="14" rx="2" />
-          <line x1="8" y1="21" x2="16" y2="21" />
-          <line x1="12" y1="17" x2="12" y2="21" />
-        </svg>
-      </div>
-      <span style="color: #6b7280; font-size: 18px; font-weight: 500;">slides.developingdvlpr.com</span>
+  <!-- Satori layout: nuxt-og-image's flex pass can't see classes (satori-html
+       turns them into tw), so it stacks any div holding a block child and gives
+       inline rows a 0.2em gap. Layout is inline style; rows hold spans only. -->
+  <div :style="{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', padding: '56px 64px', background: c.bg, color: c.text1, borderTop: `8px solid ${c.primary}` }">
+    <!-- Wordmark, as in SiteNav: mono "slides." + body semibold, no gap -->
+    <div :style="{ display: 'flex', alignItems: 'baseline', fontSize: '26px' }">
+      <span :style="{ fontFamily: mono, color: c.text3 }">slides.</span>
+      <span :style="{ marginLeft: '-0.2em', fontWeight: 600, color: c.text1 }">developingdvlpr</span>
     </div>
 
-    <!-- Content -->
-    <div class="flex flex-col gap-6">
-      <h1 style="color: #f9fafb; font-size: 56px; font-weight: 700; line-height: 1.1; margin: 0;">
+    <div :style="{ display: 'flex', flexDirection: 'column', gap: '20px' }">
+      <h1 :style="{ display: 'block', lineClamp: 3, fontFamily: display, fontWeight: 600, fontSize: '60px', lineHeight: 1.12, margin: 0, color: c.text1 }">
         {{ title }}
       </h1>
-      <p v-if="description" style="color: #9ca3af; font-size: 24px; line-height: 1.5; margin: 0; max-width: 800px;">
+      <p v-if="description" :style="{ display: 'block', lineClamp: 2, fontSize: '26px', lineHeight: 1.45, margin: 0, maxWidth: '960px', color: c.text2 }">
         {{ description }}
       </p>
     </div>
 
-    <!-- Footer: tags + brand -->
-    <div class="flex items-center justify-between">
-      <div v-if="tags?.length" class="flex gap-2 flex-wrap">
+    <div :style="{ display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', width: '100%' }">
+      <span :style="{ display: 'flex', flexGrow: 1 }">
         <span
-          v-for="tag in tags.slice(0, 4)"
+          v-for="tag in tags?.slice(0, 4)"
           :key="tag"
-          style="background: #064e3b; color: #6ee7b7; border-radius: 9999px; padding: 4px 16px; font-size: 16px; font-weight: 500;"
+          :style="{ flexShrink: 0, marginRight: '8px', fontFamily: mono, fontSize: '20px', padding: '6px 14px', borderRadius: '6px', border: `1px solid ${c.border}`, background: c.surface, color: c.text2 }"
         >
           {{ tag }}
         </span>
-      </div>
-      <span style="color: #059669; font-size: 18px; font-weight: 600;">@Nerajno</span>
+      </span>
+      <span :style="{ fontFamily: mono, fontSize: '20px', color: c.primary }">@Nerajno</span>
     </div>
   </div>
 </template>

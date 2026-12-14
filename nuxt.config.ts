@@ -8,6 +8,9 @@ const siteUrl = process.env.NUXT_PUBLIC_SITE_URL || 'https://slides.developingdv
 // data-theme and data-surface on <html> from the saved choice or the OS.
 const themeInit = readFileSync(createRequire(import.meta.url).resolve('@nerajno/dialects/theme-init.js'), 'utf8')
 
+// Dialects' self-hosted mono face, as woff (Satori can't read woff2).
+const mono = createRequire(import.meta.url).resolve('@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff')
+
 export default defineNuxtConfig({
   compatibilityDate: '2025-01-01',
 
@@ -38,6 +41,18 @@ export default defineNuxtConfig({
     '@nuxt/eslint',
     'nuxt-og-image',
   ],
+
+  // The OG card (components/OgImage/DeckCard.vue) renders with Satori, which
+  // can't read the site's woff2 variable fonts. Static cuts of the same Dialects
+  // faces: body first (Satori's default face), display for titles, mono local.
+  ogImage: {
+    fonts: [
+      'Plus+Jakarta+Sans:400',
+      'Plus+Jakarta+Sans:600',
+      'Fraunces:600',
+      { name: 'JetBrains Mono', weight: 400, path: mono, absolutePath: true },
+    ],
+  },
 
   site: {
     url: 'https://slides.developingdvlpr.com',
