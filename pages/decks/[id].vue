@@ -264,8 +264,8 @@ defineOgImage({
         class="relative w-full h-full border-0" allow="fullscreen" @load="frameLoaded = true" @blur="deckFocused = false" />
     </div>
     <!-- Hint text and the shortcuts dialog share utils/shortcuts.ts (issue 12). -->
-    <div class="sw-keyboard-hint flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-page-x py-2 border-b border-[var(--sw-border)] bg-[var(--sw-surface)]">
-      <p id="deck-keyboard-hint" class="font-sans text-xs text-[var(--sw-text-3)]">
+    <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-page-x py-2 border-b border-[var(--sw-border)] bg-[var(--sw-surface)]">
+      <p id="deck-keyboard-hint" class="sw-keyboard-hint font-sans text-xs text-[var(--sw-text-3)]">
         <template v-for="(s, i) in HINT_SHORTCUTS" :key="s.label">
           <template v-if="i"> · </template>
           <template v-for="k in s.keys" :key="k"><kbd class="font-mono">{{ k }}</kbd>{{ ' ' }}</template>{{ s.hint }}

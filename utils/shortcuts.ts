@@ -42,11 +42,15 @@ export const SHORTCUT_GROUPS: ShortcutGroup[] = [
 /** Shortcuts shown in the hint row, in order. */
 export const HINT_SHORTCUTS: Shortcut[] = SHORTCUT_GROUPS.flatMap(g => g.items.filter(s => s.hint))
 
+/** localStorage key for the `?` shortcut on/off setting ('off' disables it). */
+export const SHORTCUT_PREF_KEY = 'sw-shortcut-help'
+
 const TYPING = new Set(['INPUT', 'TEXTAREA', 'SELECT'])
 
 /** True when a keydown should open the shortcuts dialog. */
 export function isHelpKey(e: KeyboardEvent): boolean {
   if (e.key !== '?') return false
+  // Layouts that type `?` via AltGr (Ctrl+Alt) are ignored on purpose.
   if (e.ctrlKey || e.metaKey || e.altKey) return false
   if (e.defaultPrevented || e.isComposing) return false
   const el = e.target as HTMLElement | null

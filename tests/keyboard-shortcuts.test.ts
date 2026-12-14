@@ -1,9 +1,11 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { describe, it, expect, vi, beforeAll, afterEach } from 'vitest'
 import { mountSuspended, mockNuxtImport } from '@nuxt/test-utils/runtime'
 import type { VueWrapper } from '@vue/test-utils'
 import KeyboardShortcuts from '../components/KeyboardShortcuts.vue'
 import DeckPage from '../pages/decks/[id].vue'
-import { SHORTCUT_GROUPS, HINT_SHORTCUTS, isHelpKey } from '../utils/shortcuts'
+import { SHORTCUT_GROUPS, HINT_SHORTCUTS, SHORTCUT_PREF_KEY, isHelpKey } from '../utils/shortcuts'
 
 // nuxt-og-image is off in the test env (no SSR), so its auto-import is missing.
 vi.hoisted(() => vi.stubGlobal('defineOgImage', () => {}))
@@ -37,6 +39,7 @@ afterEach(() => {
   wrapper?.unmount()
   wrapper = undefined
   document.body.innerHTML = ''
+  localStorage.clear()
 })
 
 const mount = async () => {
@@ -98,7 +101,7 @@ describe('issue 12 keyboard shortcuts dialog', () => {
     const w = await mount()
     const dialog = w.find('dialog')
     const id = dialog.attributes('aria-labelledby')!
-    expect(w.find(`#${id}`).text()).toBe('Keyboard shortcuts')
+    expect(w.find(`[id="${id}"]`).text()).toBe('Keyboard shortcuts')
   })
 
   it('the trigger button opens it, focus moves in, and returns to the button on close', async () => {
@@ -116,12 +119,57 @@ describe('issue 12 keyboard shortcuts dialog', () => {
     expect(document.activeElement).toBe(trigger.element)
   })
 
-  it('a click on the backdrop closes it; a click inside does not', async () => {
+  it('closes on the backdrop only when pointerdown and click both land there', async () => {
     const w = await mount()
+    const dialog = w.find('dialog')
+    const h2 = w.find('dialog h2')
     press(document.body)
-    await w.find('dialog h2').trigger('click')
+    // Inside the box: stays open.
+    await h2.trigger('pointerdown')
+    await h2.trigger('click')
     expect(isOpen(w)).toBe(true)
-    await w.find('dialog').trigger('click')
+    // Pressed inside, released on the backdrop (e.g. a dragged selection): stays open.
+    await h2.trigger('pointerdown')
+    await dialog.trigger('click')
+    expect(isOpen(w)).toBe(true)
+    // Click with no pointerdown on the backdrop: stays open.
+    await dialog.trigger('click')
+    expect(isOpen(w)).toBe(true)
+    // Both on the backdrop: closes.
+    await dialog.trigger('pointerdown')
+    await dialog.trigger('click')
+    expect(isOpen(w)).toBe(false)
+  })
+
+  it('returns focus to the trigger button when opened by ? with nothing focused', async () => {
+    const w = await mount()
+    ;(document.activeElement as HTMLElement | null)?.blur()
+    expect(document.activeElement).toBe(document.body)
+    press(document.body)
+    expect(isOpen(w)).toBe(true)
+    await w.find('dialog button').trigger('click')
+    expect(isOpen(w)).toBe(false)
+    expect(document.activeElement).toBe(w.find('button[aria-haspopup="dialog"]').element)
+  })
+
+  it('a checkbox turns the ? shortcut off, persisted; the button still works', async () => {
+    const w = await mount()
+    const box = w.find('dialog input[type="checkbox"]')
+    expect((box.element as HTMLInputElement).checked).toBe(true)
+    expect(w.find(`label[for="${box.attributes('id')}"]`).text()).toBe('Enable ? shortcut')
+    await box.setValue(false)
+    expect(localStorage.getItem(SHORTCUT_PREF_KEY)).toBe('off')
+    press(document.body)
+    expect(isOpen(w)).toBe(false)
+    await w.find('button[aria-haspopup="dialog"]').trigger('click')
+    expect(isOpen(w)).toBe(true)
+  })
+
+  it('reads the stored setting on mount', async () => {
+    localStorage.setItem(SHORTCUT_PREF_KEY, 'off')
+    const w = await mount()
+    expect((w.find('dialog input[type="checkbox"]').element as HTMLInputElement).checked).toBe(false)
+    press(document.body)
     expect(isOpen(w)).toBe(false)
   })
 
@@ -153,5 +201,12 @@ describe('issue 12 hint row shares the same source', () => {
     expect(hint.text().replace(/\s+/g, ' ')).toBe('← → move through slides · F full screen · Tab continues past the deck’s links')
     expect(page.find('button[aria-haspopup="dialog"]').text()).toContain('Keyboard shortcuts')
     expect(page.find('dialog[aria-labelledby]').exists()).toBe(true)
+  })
+
+  it('keeps sw-keyboard-hint (sr-only on touch) on the <p>, not on the row wrapper', () => {
+    const src = readFileSync(resolve(__dirname, '../pages/decks/[id].vue'), 'utf8')
+    const hits = src.match(/<[a-z]+\b[^>]*\bsw-keyboard-hint\b[^>]*>/g) ?? []
+    expect(hits).toHaveLength(1)
+    expect(hits[0]).toMatch(/^<p\b[^>]*id="deck-keyboard-hint"/)
   })
 })
