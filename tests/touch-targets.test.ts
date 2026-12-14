@@ -22,18 +22,19 @@ const coarse = [...css.matchAll(COARSE)].map(m => m[1]).join('\n')
 const outsideCoarse = css.replace(COARSE, '')
 
 describe('#68 touch targets', () => {
-  it('touch utilities and the CTA minimum apply on coarse pointers only', () => {
+  // The deck card CTA is no longer a link (#104): the whole card is the target.
+  it('touch utilities apply on coarse pointers only', () => {
     expect(coarse).toMatch(/\.sw-touch[\s,][^{]*\{[^}]*min-height:\s*44px/)
-    expect(coarse).toMatch(/a\.sw-deck-card__cta[^{]*\{[^}]*min-height:\s*44px/)
     expect(coarse).toMatch(/\.sw-touch-hit::after\s*\{[^}]*inset:\s*-7px/)
     // nothing forces 44px on desktop
     expect(outsideCoarse).not.toMatch(/sw-deck-card__cta \{[^}]*min-height/)
   })
 
-  it('compact share button keeps its 32px box and extends only its hit area', async () => {
+  // #105: compact is the home card's icon button, 44px (.sw-btn-icon) everywhere.
+  it('compact share button is the 44px icon button', async () => {
     const btn = (await mountSuspended(ShareButton, { props: { url: '/decks/x', compact: true } })).find('button')
-    expect(btn.classes()).toEqual(expect.arrayContaining(['sw-touch-hit', 'w-8', 'h-8']))
-    expect(btn.classes()).not.toContain('sw-touch')
+    expect(btn.classes()).toContain('sw-btn-icon')
+    expect(css).toMatch(/\.sw-btn-icon\s*\{[^}]*min-height:\s*44px;[^}]*min-width:\s*44px/)
   })
 
   it('full-size share button grows on touch', async () => {

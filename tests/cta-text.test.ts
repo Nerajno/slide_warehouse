@@ -13,8 +13,9 @@ describe('#22 CTA button text consistency', () => {
     expect(text).toContain(`Open deck ${CORRECT_ARROW}`)
   })
 
-  it('DecksSection "Open deck" CTA uses aria-hidden arrow span', async () => {
-    const text = await src('components/DecksSection.vue')
+  // Home cards render DeckCard since #105.
+  it('DeckCard "Open deck" CTA uses aria-hidden arrow span', async () => {
+    const text = await src('components/DeckCard.vue')
     expect(text).toContain(`Open deck ${CORRECT_ARROW}`)
   })
 
