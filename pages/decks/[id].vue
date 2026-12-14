@@ -26,6 +26,29 @@ const talkLength = computed(() => {
 const selectedVersion = ref(deck.value!.currentVersion)
 const frameLoaded = ref(false)
 
+// Issue 106: a real Tab into the sandboxed iframe leaves :focus-within unset in
+// Chromium, so track it ourselves. The page window blurs as focus enters the
+// frame; activeElement settles a tick later. Focus back on the page clears it.
+const frame = ref<HTMLIFrameElement | null>(null)
+const deckFocused = ref(false)
+let tick: ReturnType<typeof setTimeout> | undefined
+const onWinBlur = () => {
+  clearTimeout(tick)
+  tick = setTimeout(() => { deckFocused.value = !!frame.value && document.activeElement === frame.value })
+}
+const onPageFocus = (e: Event) => { deckFocused.value = !!frame.value && e.target === frame.value }
+onMounted(() => {
+  window.addEventListener('blur', onWinBlur)
+  window.addEventListener('focus', onPageFocus)
+  document.addEventListener('focusin', onPageFocus)
+})
+onUnmounted(() => {
+  clearTimeout(tick)
+  window.removeEventListener('blur', onWinBlur)
+  window.removeEventListener('focus', onPageFocus)
+  document.removeEventListener('focusin', onPageFocus)
+})
+
 // Each version is a delivery of the talk at a different event. Most labels
 // already name the event and year; only add the date when they don't, so the
 // closed select stays short enough to show "(current)".
@@ -221,18 +244,23 @@ defineOgImage({
       outside the visible box.
 
       Issue 106: the iframe's own outline is invisible from here, so show focus on
-      the wrapper. The ring sits on an ::after overlay (z-10, no pointer
-      events): an inset shadow on the wrapper itself would paint under the
-      full-size iframe child.
+      the wrapper (data-focused from script, :focus-within as a fallback). The
+      ring sits on an ::after overlay (z-10, no pointer events): an inset shadow
+      on the wrapper itself would paint under the full-size iframe child.
+      Two-tone: 3px focus ring on top of a 2px page-colour band, so the ring
+      always meets the band (token is 3:1+ against the page bg) whatever the
+      slide colour underneath.
     -->
     <div
-      class="relative w-full bg-[var(--sw-surface-2)] after:absolute after:inset-0 after:z-10 after:pointer-events-none focus-within:after:ring-[3px] focus-within:after:ring-inset focus-within:after:ring-[var(--sw-focus-ring)]"
+      :data-focused="deckFocused || undefined"
+      class="relative w-full bg-[var(--sw-surface-2)] after:absolute after:inset-0 after:z-10 after:pointer-events-none data-[focused]:after:shadow-[inset_0_0_0_3px_var(--sw-focus-ring),inset_0_0_0_5px_var(--sw-bg)] focus-within:after:shadow-[inset_0_0_0_3px_var(--sw-focus-ring),inset_0_0_0_5px_var(--sw-bg)]"
       style="height: calc(100vh - 13.75rem); min-height: 420px;">
       <div v-if="!frameLoaded" class="absolute inset-0 sw-skeleton rounded-none" aria-hidden="true" />
       <iframe
+        ref="frame"
         :src="revealSrc" :title="`${deck.title} presentation`" sandbox="allow-scripts"
         aria-describedby="deck-keyboard-hint"
-        class="relative w-full h-full border-0" allow="fullscreen" @load="frameLoaded = true" />
+        class="relative w-full h-full border-0" allow="fullscreen" @load="frameLoaded = true" @blur="deckFocused = false" />
     </div>
     <p id="deck-keyboard-hint" class="sw-keyboard-hint px-page-x py-2 font-sans text-xs text-[var(--sw-text-3)] border-b border-[var(--sw-border)] bg-[var(--sw-surface)]">
       <kbd class="font-mono">←</kbd> <kbd class="font-mono">→</kbd> move through slides · <kbd class="font-mono">F</kbd> full screen · <kbd class="font-mono">Tab</kbd> continues past the deck’s links
