@@ -58,15 +58,18 @@ const hideBrokenThumb = (e: Event) => {
       </div>
 
       <div class="sw-deck-card__meta mt-auto pt-2">
-        {{ deck.date ? new Date(deck.date).getFullYear() : '' }}
+        {{ yearOf(deck.date) }}
       </div>
 
       <a :href="deck.fileUrl" download class="sw-btn-secondary w-full mt-2">
         <svg class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
             d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
         </svg>
-        Download {{ formatLabel(deck.format) }}
+        Download {{ formatLabel(deck.format) }}<span class="sr-only">: {{ deck.title }}</span>
       </a>
     </article>
   </div>
