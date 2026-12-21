@@ -58,17 +58,16 @@ describe('legacy deck grid', () => {
 
 describe('legacy content files', () => {
   const dir = resolve('content/legacy')
-  // The three original entries are placeholders whose files were never added.
-  const placeholders = new Set(['css-mastery-2020.md', 'intro-to-javascript-2018.md', 'react-patterns-2019.md'])
-  const files = readdirSync(dir).filter(f => f.endsWith('.md') && !placeholders.has(f))
+  const files = readdirSync(dir).filter(f => f.endsWith('.md'))
   // Double-quoted YAML scalar; values may contain escaped quotes.
   const field = (text: string, key: string) => text.match(new RegExp(`^${key}: "((?:[^"\\\\]|\\\\.)+)"$`, 'm'))?.[1]
+  const formatExt: Record<string, string> = { PDF: '.pdf', PowerPoint: '.pptx', Keynote: '.key' }
 
   it('has the recovered talks', () => {
     expect(files.length).toBeGreaterThanOrEqual(7)
   })
 
-  it('every fileUrl and thumbnailUrl exists under public/ and stays small', () => {
+  it('every fileUrl and thumbnailUrl exists under public/, matches format, and stays small', () => {
     for (const file of files) {
       const text = readFileSync(resolve(dir, file), 'utf-8')
       for (const key of ['fileUrl', 'thumbnailUrl']) {
@@ -78,6 +77,10 @@ describe('legacy content files', () => {
         expect(existsSync(path), `${file}: ${url}`).toBe(true)
         expect(statSync(path).size, `${file}: ${url} is over 25 MB`).toBeLessThan(25 * 1024 * 1024)
       }
+      const format = field(text, 'format')
+      const fileUrl = field(text, 'fileUrl')
+      expect(format && formatExt[format], `${file} has unknown format "${format}"`).toBeTruthy()
+      expect(fileUrl!.toLowerCase().endsWith(formatExt[format!]!), `${file}: ${fileUrl} does not match format ${format}`).toBe(true)
     }
   })
 
