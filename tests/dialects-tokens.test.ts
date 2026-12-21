@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, it, expect } from 'vitest'
+import { parse } from 'vue/compiler-sfc'
 import { resolveColours } from './helpers/resolve-tokens'
 
 // The --sw-* tokens are aliases over the @nerajno/dialects spine (teach
@@ -69,6 +70,53 @@ describe('Dialects teach tokens', () => {
     const layer = (k: string) => Number(z.match(new RegExp(`${k}:\\s*'(\\d+)'`))?.[1])
     const skip = readFileSync(resolve(__dirname, '../components/SkipLink.vue'), 'utf8').match(/focus:z-(\w+)/)?.[1] ?? ''
     expect(layer(skip)).toBeGreaterThan(layer('sticky'))
+  })
+
+  describe('deck page: every outline-none in the tab order brings the focus ring (#98)', () => {
+    // Underline-only focus on the breadcrumbs and Back link failed SC 2.4.7.
+    // Parsed with the Vue compiler, so a '>' inside an attribute cannot truncate a tag.
+    // Minimal view of the compiler AST: 1 = element, 2 = text, 6 = static attribute.
+    type Node = { type: number, tag?: string, content?: unknown, children?: Node[], props?: { type: number, name: string, value?: { content: string } }[] }
+    type El = { tag: string, attrs: Record<string, string>, text: string }
+    const els: El[] = []
+    const walk = (n: Node): void => {
+      if (n.type === 1) els.push({
+        tag: n.tag ?? '',
+        attrs: Object.fromEntries((n.props ?? []).filter(p => p.type === 6).map(p => [p.name, p.value?.content ?? ''])),
+        text: (n.children ?? []).filter(c => c.type === 2).map(c => c.content).join('').trim(),
+      })
+      n.children?.forEach(walk)
+    }
+    walk(parse(readFileSync(resolve(__dirname, '../pages/decks/[id].vue'), 'utf8')).descriptor.template!.ast as unknown as Node)
+
+    // A ring must ride the same variant as the outline it replaces; focus-visible
+    // (the keyboard subset of focus) also covers focus:outline-none. hover:/ring-1 fail.
+    const ringed = (cls: string) => {
+      const c = cls.split(/\s+/)
+      const v = c.find(x => /^focus(-visible)?:outline-none$/.test(x))?.split(':')[0]
+      return !!v && [v, 'focus-visible'].some(p => c.includes(`${p}:ring-[3px]`) && c.includes(`${p}:ring-[var(--sw-focus-ring)]`))
+    }
+
+    it('every tabbable outline-none has a 3px focus ring', () => {
+      // tabindex="-1" targets (#after-deck) are focused by script only, never by Tab.
+      const exempt = els.filter(e => e.attrs.tabindex === '-1' && /\boutline-none\b/.test(e.attrs.class ?? ''))
+      expect(exempt.map(e => e.attrs.id)).toEqual(['after-deck'])
+      const tabbable = els.filter(e => e.attrs.tabindex !== '-1' && /\bfocus(-visible)?:outline-none\b/.test(e.attrs.class ?? ''))
+      expect(tabbable.length).toBeGreaterThanOrEqual(4)
+      for (const e of tabbable) expect(ringed(e.attrs.class), `<${e.tag}> ${e.text}`).toBe(true)
+    })
+
+    it.each([['Home', '/'], ['Decks', '/#decks'], ['← Back', '/']])('the %s link has the ring', (text, to) => {
+      const link = els.find(e => e.tag === 'NuxtLink' && e.attrs.to === to && e.text === text)
+      expect(link, text).toBeDefined()
+      expect(ringed(link!.attrs.class)).toBe(true)
+    })
+
+    it('rejects a hover-only or 1px ring', () => {
+      const base = 'focus-visible:outline-none'
+      expect(ringed(`${base} hover:ring-[3px] hover:ring-[var(--sw-focus-ring)]`)).toBe(false)
+      expect(ringed(`${base} focus-visible:ring-1 focus-visible:ring-[var(--sw-focus-ring)]`)).toBe(false)
+    })
   })
 
   it('the site runs on the teach surface', () => {
