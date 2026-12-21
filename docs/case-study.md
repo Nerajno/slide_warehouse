@@ -25,7 +25,7 @@ Slide Warehouse is built with **Nuxt 3**, **Vue 3**, **Pinia**, **Tailwind CSS**
 - Pre-Reveal.js talks live in `content/legacy/*.md` backed by local PDFs and thumbnails.
 - Privacy-respecting view tracking posts to a Netlify Edge Function (`netlify/edge-functions/track-deck-view.ts`) backed by Supabase without cookies or persistent identifiers.
 
-For full system diagrams, data flow, and route details, see [Architecture](./architecture.md).
+For full system diagrams, data flow, and route details, see [Architecture](./architecture.md). For how AI was used, reviewed, and held accountable, see [AI Collaboration](./ai-collaboration.md).
 
 ## Key Tradeoffs
 
