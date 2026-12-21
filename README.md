@@ -43,10 +43,15 @@ A self-hosted Reveal.js presentation repository for browsing, searching, and sha
 
 ## Prerequisites
 
-| Requirement | Version  |
-| ----------- | -------- |
-| Node.js     | ≥ 20.x   |
-| npm         | ≥ 10.x   |
+| Tool | Version | Required | Purpose |
+| --- | --- | --- | --- |
+| Node.js | `22.x` (pinned in [`.nvmrc`](./.nvmrc)) | Required | Runtime, build, and tests (`nvm use`) |
+| npm | ≥ 10.x | Required | Package management and scripts |
+| Playwright Chromium | installed via `npx playwright install chromium` | Required (for E2E) | Runs `npm run test:e2e` and axe checks |
+| `gitleaks` | ≥ 8.x (`brew install gitleaks`) | Optional (local) / CI | Secret scanning (`gitleaks detect --no-banner`) |
+| `lychee` | ≥ 0.24 (`brew install lychee`) | Optional (local) / CI | Link checking (`npm run lint:links`) |
+| `decktape` | latest (`npm i -g decktape`) | Optional | Local PDF export from Reveal.js decks (CI installs it) |
+| `@mermaid-js/mermaid-cli` (`mmdc`) | latest (`npm i -g @mermaid-js/mermaid-cli`) | Optional | Export Mermaid diagrams to SVG/PNG (GitHub renders Mermaid natively) |
 
 ---
 
@@ -73,7 +78,10 @@ npm run build
 | `npm run build`     | Production build → `dist`            |
 | `npm run preview`   | Preview production build locally     |
 | `npm run lint`      | Run ESLint across the project        |
+| `npm run lint:links` | Check Markdown links offline with `lychee` |
 | `npm run typecheck` | Run `vue-tsc` type checking          |
+| `npm test`          | Run Vitest unit/component tests      |
+| `npm run test:e2e`  | Run Playwright E2E + axe smoke tests |
 
 ---
 
@@ -265,6 +273,6 @@ There's no formal test gate yet, but please don't break the Lighthouse accessibi
 
 ## License
 
-MIT — see [LICENSE](./LICENSE) for details.
+MIT.
 
 ---
