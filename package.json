@@ -11,7 +11,9 @@
     "typecheck": "nuxt typecheck",
     "test": "vitest run",
     "test:watch": "vitest",
-    "lint": "eslint ."
+    "test:e2e": "playwright test",
+    "lint": "eslint .",
+    "lint:links": "lychee --offline README.md docs/"
   },
   "dependencies": {
     "@nerajno/dialects": "github:Nerajno/dvlpr-dialects#v0.1.0",
@@ -36,9 +38,11 @@
     "chokidar": "^3.6.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@nuxt/eslint": "^1.16.0",
     "@nuxt/test-utils": "^4.0.3",
     "@nuxtjs/tailwindcss": "^6.12.2",
+    "@playwright/test": "^1.66.1",
     "@types/node": "^22.10.7",
     "@vue/test-utils": "^2.4.11",
     "axe-core": "^4.11.4",
