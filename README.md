@@ -1,5 +1,7 @@
 # Slide Warehouse
 
+[![CI](https://github.com/Nerajno/slide_warehouse/actions/workflows/ci.yml/badge.svg)](https://github.com/Nerajno/slide_warehouse/actions/workflows/ci.yml)
+
 A self-hosted Reveal.js presentation repository for browsing, searching, and sharing conference talks.
 
 > **Demo:** _add link once deployed_
