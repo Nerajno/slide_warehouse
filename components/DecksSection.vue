@@ -69,7 +69,7 @@ const isFiltered = computed(() => store.activeTags.length > 0 || !!store.searchQ
 </script>
 
 <template>
-  <section id="decks" aria-labelledby="decks-heading" class="border-t border-[var(--sw-border)] py-20 px-6">
+  <section id="decks" aria-labelledby="decks-heading" class="border-t border-[var(--sw-border)] py-section-xl px-page-x lg:px-page-x-lg">
     <div class="max-w-page mx-auto">
       <!--
         No FeaturedDeck component here. The hero already surfaces one deck, and
