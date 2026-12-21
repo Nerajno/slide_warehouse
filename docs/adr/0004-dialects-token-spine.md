@@ -17,10 +17,10 @@ After [ADR-0003](./0003-sw-design-system.md), Slide Warehouse had clean `--sw-*`
 Adopt `@nerajno/dialects` (pinned to `github:Nerajno/dvlpr-dialects#v0.1.0` in `package.json`) as the OKLCH token spine on the `teach` surface (chalkboard teal accent, Fraunces display, Plus Jakarta Sans body, JetBrains Mono mono):
 
 - Import `@nerajno/dialects/fonts.css` and `@nerajno/dialects/tokens.css` before local CSS in `assets/css/main.css` so fonts are self-hosted via fontsource packages instead of Google Fonts.
-- Set `data-surface="teach"` in `nuxt.config.ts` `app.htmlAttrs` and inline `@nerajno/dialects/theme-init.js` before first paint (migrating saved preference from `sw-theme` to `theme` and defaulting first visits to the OS preference).
+- Set `data-surface="teach"` in `nuxt.config.ts` `app.head.htmlAttrs` and inline `@nerajno/dialects/theme-init.js` before first paint (migrating saved preference from `sw-theme` to `theme` and defaulting first visits to the OS preference).
 - Keep all `--sw-*` custom properties in `assets/css/tokens.css` as aliases or `color-mix(in oklch, ...)` derivations over spine tokens so existing components did not need rewriting.
 - Add the Dialects Tailwind preset in `tailwind.config.ts`.
-- Verify resolved light/dark colours, WCAG contrast (52 pairs), focus-ring opacity/offset, and ΔE separation with `tests/helpers/resolve-tokens.ts` and `tests/dialects-tokens.test.ts`.
+- Verify resolved light/dark colours, WCAG contrast (34 pairs × 2 modes = 68 checks), focus-ring opacity/offset, and ΔE separation with `tests/helpers/resolve-tokens.ts` and `tests/dialects-tokens.test.ts`.
 
 Documented local overrides where the spine falls short:
 
