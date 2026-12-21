@@ -15,6 +15,7 @@ A self-hosted Reveal.js presentation repository for browsing, searching, and sha
 ## Table of Contents
 
 - [Features](#features)
+- [Documentation](#documentation)
 - [Prerequisites](#prerequisites)
 - [Setup](#setup)
 - [Scripts](#scripts)
@@ -40,6 +41,14 @@ A self-hosted Reveal.js presentation repository for browsing, searching, and sha
 - Share button on every deck card — copies link to clipboard
 - Light / dark / system theme toggle (persisted to `localStorage`)
 - WCAG 2.2 AA compliant · Keyboard navigable · Skip-to-content link
+
+---
+
+## Documentation
+
+- [Case Study](./docs/case-study.md) — problem statement, success criteria, verified outcomes, v2 improvements, and 10-minute walkthrough outline
+- [Architecture](./docs/architecture.md) — system overview, data flow, and build pipeline
+- [Architecture Decision Records (ADRs)](./docs/adr/README.md) — key tradeoffs across content, deploy, styling, tokens, and analytics
 
 ---
 
