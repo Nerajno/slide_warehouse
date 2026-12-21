@@ -1,9 +1,11 @@
+export const MAX_SEARCH_LENGTH = 100
+
 export function useSearch() {
   const store = useDeckStore()
   const router = useRouter()
 
   function onInput(val: string) {
-    store.setSearch(val)
+    store.setSearch(val.slice(0, MAX_SEARCH_LENGTH))
     syncUrl()
   }
 

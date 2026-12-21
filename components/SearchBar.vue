@@ -85,6 +85,7 @@ onMounted(() => {
       type="search"
       role="combobox"
       autocomplete="off"
+      :maxlength="MAX_SEARCH_LENGTH"
       :value="store.searchQuery"
       :aria-expanded="showSuggestions && suggestions.length > 0"
       aria-controls="search-listbox"

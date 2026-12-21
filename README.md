@@ -51,6 +51,7 @@ A self-hosted Reveal.js presentation repository for browsing, searching, and sha
 - [Architecture](./docs/architecture.md) — system overview, data flow, and build pipeline
 - [Architecture Decision Records (ADRs)](./docs/adr/README.md) — key tradeoffs across content, deploy, styling, tokens, and analytics
 - [AI Collaboration](./docs/ai-collaboration.md) — tools used, human ownership, concrete mistakes caught, verification, and data handling
+- [Operations](./docs/operations.md) — deploy pipeline, environment promotion, observability, and security notes
 - [Changelog](./CHANGELOG.md) — monthly history of merged pull requests
 
 ---
