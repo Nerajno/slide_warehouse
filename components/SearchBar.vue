@@ -95,7 +95,7 @@ onMounted(() => {
       @keydown="handleKeydown"
       @focus="handleFocus"
       @blur="handleBlur"
-    />
+    >
     <button
       v-if="store.searchQuery"
       type="button"
