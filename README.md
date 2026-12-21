@@ -50,6 +50,7 @@ A self-hosted Reveal.js presentation repository for browsing, searching, and sha
 - [Case Study](./docs/case-study.md) — problem statement, success criteria, verified outcomes, v2 improvements, and 10-minute walkthrough outline
 - [Architecture](./docs/architecture.md) — system overview, data flow, and build pipeline
 - [Architecture Decision Records (ADRs)](./docs/adr/README.md) — key tradeoffs across content, deploy, styling, tokens, and analytics
+- [AI Collaboration](./docs/ai-collaboration.md) — tools used, human ownership, concrete mistakes caught, verification, and data handling
 - [Changelog](./CHANGELOG.md) — monthly history of merged pull requests
 
 ---
