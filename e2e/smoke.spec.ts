@@ -76,3 +76,23 @@ for (const route of routes) {
     expect(consoleErrors).toEqual([])
   })
 }
+
+test('favicon set and web manifest return 200 with non-empty bodies', async ({ request }) => {
+  const assets = [
+    { path: '/favicon.ico', contentType: /icon|image|octet-stream/i },
+    { path: '/favicon.svg', contentType: /image\/svg\+xml/i },
+    { path: '/apple-touch-icon.png', contentType: /image\/png/i },
+    { path: '/icon-192.png', contentType: /image\/png/i },
+    { path: '/icon-512.png', contentType: /image\/png/i },
+    { path: '/site.webmanifest', contentType: /manifest|json/i },
+  ]
+
+  for (const asset of assets) {
+    const res = await request.get(asset.path)
+    expect(res.status(), asset.path).toBe(200)
+    const body = await res.body()
+    expect(body.byteLength, `${asset.path} body`).toBeGreaterThan(0)
+    const type = res.headers()['content-type'] ?? ''
+    expect(type, `${asset.path} content-type`).toMatch(asset.contentType)
+  }
+})
