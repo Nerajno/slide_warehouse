@@ -140,7 +140,7 @@ watch(stats, (val) => {
           <h2 class="font-display text-2xl font-semibold text-[var(--sw-text-1)] leading-tight mt-3 text-pretty">
             {{ recentDeck.title }}
           </h2>
-          <span class="sw-deck-card__cta mt-4">Open deck <span aria-hidden="true">→</span></span>
+          <span class="sw-deck-card__cta mt-4" aria-hidden="true">Open deck <span aria-hidden="true">→</span></span>
         </NuxtLink>
       </div>
     </div>

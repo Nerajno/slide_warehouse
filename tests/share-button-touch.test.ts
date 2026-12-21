@@ -4,14 +4,15 @@ import DeckCard from '../components/DeckCard.vue'
 import type { DeckFrontmatter } from '../types'
 
 // #88: the share control was opacity-0 until hover, so on touch devices it was
-// invisible but still tappable. Visibility per device is checked in a browser
-// (see PR); this guards the class wiring.
+// invisible but still tappable. Since #105 the card uses the home card's
+// always-visible copy button, so nothing hides it on any device.
 describe('#88 card share button on touch', () => {
-  it('keeps the desktop reveal and is always visible where hover is unavailable', async () => {
+  it('is never hidden behind a hover reveal', async () => {
     const deck = { id: 'networking-talk', title: 'Networking', tags: [] } as unknown as DeckFrontmatter
     const wrapper = await mountSuspended(DeckCard, { props: { deck } })
-    const reveal = wrapper.find('button[aria-label="Copy link to this deck"]').element.parentElement!
-    const cls = reveal.className.split(/\s+/)
-    expect(cls).toEqual(expect.arrayContaining(['opacity-0', 'group-hover:opacity-100', 'focus-within:opacity-100', '[@media(hover:none)]:opacity-100']))
+    let el: Element | null = wrapper.find('button[aria-label="Copy link to Networking"]').element
+    for (; el && el !== wrapper.element.parentElement; el = el.parentElement) {
+      expect(el.className.toString()).not.toMatch(/(^|\s)opacity-0(\s|$)/)
+    }
   })
 })

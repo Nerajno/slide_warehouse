@@ -5,22 +5,23 @@ async function src(path: string): Promise<string> {
   return mod.default as string
 }
 
+// Since #105 every card uses DeckCard -> ShareButton -> useCopyLink.
 describe('#28 copy link per deck card', () => {
-  it('DecksSection has copy-path button with aria-label', async () => {
-    const text = await src('components/DecksSection.vue')
-    expect(text).toContain('aria-label="Copy deck path"')
+  it('DeckCard has a copy button named after the deck', async () => {
+    expect(await src('components/DeckCard.vue')).toContain(':title="deck.title" compact')
+    expect(await src('components/ShareButton.vue')).toContain('`Copy link to ${props.title}`')
   })
 
-  it('DecksSection uses Clipboard API with absolute URL', async () => {
-    const text = await src('components/DecksSection.vue')
+  it('useCopyLink uses Clipboard API with absolute URL', async () => {
+    const text = await src('composables/useCopyLink.ts')
     expect(text).toContain('navigator.clipboard.writeText')
     expect(text).toContain('window.location.origin')
   })
 
-  it('DecksSection has aria-live toast for copy confirmation', async () => {
-    const text = await src('components/DecksSection.vue')
+  it('ShareButton has a polite live region for copy confirmation', async () => {
+    const text = await src('components/ShareButton.vue')
     expect(text).toContain('aria-live="polite"')
-    expect(text).toContain('Link copied!')
+    expect(text).toContain('Link copied')
   })
 })
 

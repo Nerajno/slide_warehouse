@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { Tag, SearchParams } from '~/types'
-import { tagClass } from '~/types'
 
 const store = useDeckStore()
 const { pending } = useDecks()
@@ -48,31 +47,6 @@ const filteredDecks = computed(() => {
   return list
 })
 
-const copiedId = ref<string | null>(null)
-const toastVisible = ref(false)
-let toastTimer: ReturnType<typeof setTimeout> | null = null
-
-async function copyPath(id: string) {
-  const path = `/decks/${id}`
-  try {
-    await navigator.clipboard.writeText(window.location.origin + path)
-  } catch {
-    const el = document.createElement('input')
-    el.value = window.location.origin + path
-    document.body.appendChild(el)
-    el.select()
-    document.execCommand('copy')
-    document.body.removeChild(el)
-  }
-  copiedId.value = id
-  toastVisible.value = true
-  if (toastTimer) clearTimeout(toastTimer)
-  toastTimer = setTimeout(() => {
-    copiedId.value = null
-    toastVisible.value = false
-  }, 1500)
-}
-
 /**
  * Single-select tag behaviour. Deliberately leaves `searchQuery` alone —
  * `store.clearFilters()` also resets the search, which would wipe what the
@@ -96,24 +70,6 @@ const isFiltered = computed(() => store.activeTags.length > 0 || !!store.searchQ
 
 <template>
   <section id="decks" aria-labelledby="decks-heading" class="border-t border-[var(--sw-border)] py-20 px-6">
-    <!-- Copy toast -->
-    <Transition
-      enter-active-class="transition-opacity duration-150"
-      leave-active-class="transition-opacity duration-300"
-      enter-from-class="opacity-0"
-      leave-to-class="opacity-0"
-    >
-      <div
-        v-if="toastVisible"
-        role="status"
-        aria-live="polite"
-        class="sw-toast sw-toast--success fixed bottom-6 left-1/2 -translate-x-1/2 z-[300]"
-      >
-        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-        Link copied!
-      </div>
-    </Transition>
-
     <div class="max-w-page mx-auto">
       <!--
         No FeaturedDeck component here. The hero already surfaces one deck, and
@@ -184,55 +140,7 @@ const isFiltered = computed(() => store.activeTags.length > 0 || !!store.searchQ
 
         <!-- Decks -->
         <div v-else-if="filteredDecks.length" class="space-y-3">
-          <article
-            v-for="deck in filteredDecks"
-            :key="deck.id"
-            class="sw-deck-card sm:flex-row sm:items-start gap-4"
-            :class="deck.featured ? 'sw-deck-card--featured' : ''"
-          >
-            <!-- Left -->
-            <div class="flex-1 min-w-0">
-              <div class="flex items-center gap-2 mb-1">
-                <span v-if="deck.featured" class="sw-badge-featured">Featured</span>
-                <span class="sw-deck-card__conference truncate">{{ deck.events?.at(-1) ?? deck.conference ?? '' }}</span>
-              </div>
-              <h3 class="sw-deck-card__title mb-1.5 text-pretty">{{ deck.title }}</h3>
-              <p class="sw-deck-card__description text-pretty mb-3 max-w-2xl">{{ deck.description }}</p>
-              <div class="flex flex-wrap gap-1.5">
-                <NuxtLink v-for="tag in deck.tags" :key="tag" :to="`/topics/${encodeURIComponent(tag)}`" :class="tagClass(tag)"><span class="sr-only">Topic: </span>{{ tag }}</NuxtLink>
-              </div>
-            </div>
-
-            <!-- Right -->
-            <div class="flex sm:flex-col items-center sm:items-end gap-4 sm:gap-3 shrink-0">
-              <div class="flex sm:flex-col gap-3 sm:gap-1.5 sw-deck-card__meta">
-                <span class="flex items-center gap-1">
-                  <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
-                  {{ deck.slideCount }} slides
-                </span>
-                <span class="flex items-center gap-1">
-                  <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                  {{ deck.durationMinutes }}min
-                </span>
-                <span>v{{ deck.currentVersion }}</span>
-              </div>
-
-              <div class="flex items-center gap-2">
-                <!-- Copy-path button -->
-                <button
-                  class="sw-btn-icon"
-                  aria-label="Copy deck path"
-                  @click="copyPath(deck.id)"
-                >
-                  <span aria-live="polite" class="sr-only">{{ copiedId === deck.id ? 'Copied!' : '' }}</span>
-                  <svg v-if="copiedId !== deck.id" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
-                  <svg v-else aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                </button>
-
-                <NuxtLink :to="`/decks/${deck.id}`" class="sw-deck-card__cta">Open deck <span aria-hidden="true">→</span></NuxtLink>
-              </div>
-            </div>
-          </article>
+          <DeckCard v-for="deck in filteredDecks" :key="deck.id" :deck="deck" row />
         </div>
 
         <!--

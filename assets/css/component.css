@@ -141,8 +141,7 @@
      `sw-touch` lets the control grow; `sw-touch-hit` keeps a 32px icon
      button's box and layout and extends only its hit area. */
   @media (pointer: coarse) {
-    .sw-touch,
-    a.sw-deck-card__cta { min-height: 44px; }
+    .sw-touch { min-height: 44px; }
     .sw-touch-hit { position: relative; }
     .sw-touch-hit::after { content: ''; position: absolute; inset: -7px; } /* from the padding edge: 30px + 2×7 = 44px */
   }
@@ -210,13 +209,44 @@
     @apply font-sans text-sm text-[var(--sw-text-2)] leading-relaxed;
   }
 
+  /* Stretched link (issue 104): the title is the card's one link, and its ::after
+     covers the card (the link itself is unpositioned, so the overlay sizes to
+     .sw-deck-card). Controls that must stay clickable are relative + z-raised.
+     The focus ring sits on the overlay, so it outlines the whole card. */
+  .sw-deck-card__link {
+    @apply text-inherit no-underline focus-visible:outline-none;
+  }
+  .sw-deck-card__link::after {
+    @apply rounded-card;
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .sw-deck-card__link:focus-visible::after {
+    outline: 3px solid var(--sw-focus-ring);
+    outline-offset: 2px;
+  }
+  .sw-deck-card:focus-within {
+    border-color: var(--sw-primary);
+  }
+
   .sw-deck-card__meta {
     @apply font-mono text-xs text-[var(--sw-text-3)];
   }
 
+  /* Each meta item stays on one line ("41 slides", never "41 / slides"). */
+  .sw-deck-card__meta > span {
+    @apply inline-flex items-center gap-1 whitespace-nowrap;
+  }
+
+  /* A visual affordance, not a link: the card is the target. Underlines with
+     the card on hover so it still reads as the way in. */
   .sw-deck-card__cta {
-    @apply inline-flex items-center gap-1 font-sans font-medium text-sm
-           text-[var(--sw-primary)] hover:underline;
+    @apply inline-flex items-center gap-1 font-sans font-medium text-sm whitespace-nowrap
+           text-[var(--sw-primary)];
+  }
+  .group:hover .sw-deck-card__cta {
+    text-decoration: underline;
   }
 
   /* The arrow nudge lives here rather than as a utility on the span, so the

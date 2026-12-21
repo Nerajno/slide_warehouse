@@ -2,50 +2,68 @@
 import type { DeckFrontmatter } from '~/types'
 import { tagClass } from '~/types'
 
-const props = defineProps<{ deck: DeckFrontmatter }>()
+/**
+ * The one deck card (issue 105). `row` lays it out as the home list row (content
+ * left, meta and actions right from `sm`); the default stacks for grids.
+ */
+const props = defineProps<{ deck: DeckFrontmatter; row?: boolean }>()
 
+const href = computed(() => `/decks/${props.deck.id}`)
 const latestEvent = computed(() => props.deck.events?.at(-1) ?? props.deck.conference ?? '')
-const tier = computed(() => props.deck.tier ?? `${props.deck.durationMinutes}min`)
+const length = computed(() => props.deck.tier ?? `${props.deck.durationMinutes}min`)
 </script>
 
 <template>
   <!--
-    No thumbnail. These decks have no rendered preview image, and the gradient
-    block that used to sit here was a coloured rectangle standing in for
-    content. The title is the artifact, so it gets the space instead.
+    Stretched link (issue 104): the title is the card's only link; its ::after
+    covers the card, so the whole card is the target and the focus ring.
+    Copy button, topic chips and description sit above it (relative + z-raised).
+    No thumbnail: these decks have no rendered preview, the title is the artifact.
   -->
-  <article class="sw-deck-card group h-full">
-    <!-- Sits above the stretched link below so the share control stays clickable. -->
-    <div class="relative z-raised flex items-start justify-between gap-2">
-      <span v-if="latestEvent" class="sw-deck-card__conference truncate">{{ latestEvent }}</span>
-      <!-- Revealed on hover/focus with a mouse; always visible on devices that
-           can't hover, so the tappable share control is never invisible (#88). -->
-      <div class="shrink-0 opacity-0 group-hover:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity duration-fast">
-        <ShareButton :url="`/decks/${deck.id}`" compact />
+  <article
+    class="sw-deck-card group gap-4"
+    :class="[row ? 'sm:flex-row sm:items-start' : 'h-full', { 'sw-deck-card--featured': deck.featured }]"
+  >
+    <div class="flex-1 min-w-0">
+      <div v-if="deck.featured || latestEvent" class="flex items-center gap-2 mb-1">
+        <span v-if="deck.featured" class="sw-badge-featured">Featured</span>
+        <span class="sw-deck-card__conference truncate">{{ latestEvent }}</span>
+      </div>
+      <h3 class="sw-deck-card__title mb-1.5 text-pretty">
+        <NuxtLink :to="href" class="sw-deck-card__link">{{ deck.title }}</NuxtLink>
+      </h3>
+      <!-- Raised above the stretched link on purpose so its text stays selectable:
+           the description is deliberately not a link target. -->
+      <p class="sw-deck-card__description relative z-raised text-pretty mb-3 max-w-2xl" :class="{ 'line-clamp-2': !row }">{{ deck.description }}</p>
+      <!-- Each chip is raised (a.sw-tag is relative); blank row space stays with the card link. -->
+      <div class="flex flex-wrap gap-1.5">
+        <NuxtLink v-for="tag in deck.tags" :key="tag" :to="`/topics/${encodeURIComponent(tag)}`" :class="[tagClass(tag), 'z-raised']"><span class="sr-only">Topic: </span>{{ tag }}</NuxtLink>
       </div>
     </div>
 
-    <NuxtLink
-      :to="`/decks/${deck.id}`"
-      class="block rounded-btn focus:outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--sw-focus-ring)]"
+    <div
+      class="sw-deck-card__footer flex flex-wrap items-center gap-x-4 gap-y-2 shrink-0"
+      :class="{ 'sm:flex-col sm:flex-nowrap sm:items-end sm:gap-3': row }"
     >
-      <!-- Stretched link: the whole card is the hit target, controls above sit on top. -->
-      <span class="absolute inset-0" aria-hidden="true" />
-      <h3 class="sw-deck-card__title text-pretty">{{ deck.title }}</h3>
-    </NuxtLink>
+      <div class="sw-deck-card__meta flex gap-3" :class="{ 'sm:flex-col sm:gap-1.5': row }">
+        <span>
+          <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          {{ deck.slideCount }} slides
+        </span>
+        <span>
+          <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          {{ length }}
+        </span>
+        <span v-if="deck.currentVersion">v{{ deck.currentVersion }}</span>
+      </div>
 
-    <p class="sw-deck-card__description line-clamp-2">{{ deck.description }}</p>
-
-    <!-- Each tag sits above the stretched link (a.sw-tag is position: relative);
-         blank space in the row stays with the card link. -->
-    <div class="flex flex-wrap gap-1.5 mt-auto pt-3">
-      <NuxtLink v-for="tag in deck.tags" :key="tag" :to="`/topics/${encodeURIComponent(tag)}`" :class="[tagClass(tag), 'z-raised']"><span class="sr-only">Topic: </span>{{ tag }}</NuxtLink>
-    </div>
-
-    <div class="sw-deck-card__meta flex flex-wrap items-center gap-x-3 gap-y-1">
-      <span>{{ deck.slideCount }} slides</span>
-      <span>{{ tier }}</span>
-      <span v-if="deck.versions?.length > 1">v{{ deck.currentVersion }}</span>
+      <div class="flex items-center gap-2">
+        <span class="relative z-raised">
+          <ShareButton :url="href" :title="deck.title" compact />
+        </span>
+        <!-- Visual affordance only: the title link already covers the card. -->
+        <span class="sw-deck-card__cta" aria-hidden="true">Open deck <span aria-hidden="true">→</span></span>
+      </div>
     </div>
   </article>
 </template>
