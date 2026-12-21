@@ -1,0 +1,132 @@
+name: Link Check
+
+on:
+  schedule:
+    - cron: '0 9 * * 1'
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'content/**'
+      - 'public/legacy-files/**'
+      - 'public/legacy-thumbnails/**'
+      - 'README.md'
+      - 'docs/**'
+      - '.github/workflows/links.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check-links:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verify local legacy assets
+        run: |
+          missing=0
+          for f in content/legacy/*.md; do
+            [ -f "$f" ] || continue
+            while IFS= read -r url; do
+              [ -n "$url" ] || continue
+              case "$url" in
+                http://*|https://*) continue ;;
+                /*) target="public${url}" ;;
+                *) target="public/${url}" ;;
+              esac
+              if [ ! -f "$target" ]; then
+                echo "::error file=$f::Missing legacy asset: $url ($target)"
+                missing=1
+              fi
+            done < <(grep -E '^(fileUrl|thumbnailUrl):' "$f" | sed -E 's/^[^:]+:[[:space:]]*["'\'']?([^"'\'']+)["'\'']?[[:space:]]*$/\1/')
+          done
+          exit "$missing"
+
+      - name: Check links with lychee
+        id: lychee
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --no-progress --accept 200..=299,429 --max-retries 2 --timeout 20 'https://slides.developingdvlpr.com/sitemap.xml' README.md docs/
+          format: markdown
+          output: lychee/out.md
+          fail: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Upload link check report
+        if: failure() && github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: lychee-report
+          path: lychee/out.md
+          if-no-files-found: ignore
+          retention-days: 7
+
+  report-failure:
+    if: failure() && github.event_name != 'pull_request'
+    needs: check-links
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Download link check report
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: lychee-report
+          path: lychee
+
+      - name: Open or update broken links issue
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const title = '[Link Check] Broken links detected';
+            const labels = ['content', 'bug'];
+            const reportPath = 'lychee/out.md';
+            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const report = fs.existsSync(reportPath)
+              ? fs.readFileSync(reportPath, 'utf8').trim()
+              : 'Link check job failed before lychee generated a report (see workflow logs for details).';
+            const maxLen = 60000;
+            const bodyReport = report.length > maxLen
+              ? `${report.slice(0, maxLen)}\n\n... (truncated; see full report at ${runUrl})`
+              : report;
+            const body = `Automated link check failed on \`${context.ref}\` (${runUrl}).\n\n${bodyReport}`;
+
+            const issues = await github.paginate(github.rest.issues.listForRepo, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: 'open',
+              labels: labels.join(','),
+              per_page: 100,
+            });
+            const existing = issues.find((i) => !i.pull_request && i.title === title);
+
+            if (existing) {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: existing.number,
+                body,
+              });
+              console.log(`Updated existing issue #${existing.number}`);
+            } else {
+              const { data: created } = await github.rest.issues.create({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                title,
+                labels,
+                body,
+              });
+              console.log(`Created issue #${created.number}`);
+            }
