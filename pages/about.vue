@@ -86,7 +86,7 @@ useHead({
       </div>
 
       <!-- Talk & Expertise Snapshot -->
-      <aside class="lg:col-span-5 p-6 rounded-2xl border border-[var(--sw-border)] bg-[var(--sw-surface-1)] space-y-4">
+      <aside class="lg:col-span-5 p-6 rounded-card border border-[var(--sw-border)] bg-[var(--sw-surface)] space-y-4">
         <h3 class="font-display text-base font-semibold text-[var(--sw-text-1)]">Signature Topics &amp; Focus</h3>
         <ul class="space-y-3 text-sm text-[var(--sw-text-2)] font-sans">
           <li class="border-b border-[var(--sw-border)] pb-2.5">
@@ -112,22 +112,22 @@ useHead({
     <!-- By The Numbers -->
     <section aria-label="Speaking and deck statistics">
       <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div class="p-6 rounded-2xl border border-[var(--sw-border)] bg-[var(--sw-surface-1)] transition-transform duration-200 hover:-translate-y-1">
+        <div class="p-6 rounded-card border border-[var(--sw-border)] bg-[var(--sw-surface)] transition-transform duration-200 hover:-translate-y-1">
           <p class="text-3xl sm:text-5xl font-mono font-bold text-[var(--sw-text-1)] tracking-tight">{{ totalDecks }}</p>
           <p class="mt-2 text-xs font-mono uppercase tracking-wider text-[var(--sw-text-3)]">Decks Published</p>
         </div>
 
-        <div class="p-6 rounded-2xl border border-[var(--sw-border)] bg-[var(--sw-surface-1)] transition-transform duration-200 hover:-translate-y-1">
+        <div class="p-6 rounded-card border border-[var(--sw-border)] bg-[var(--sw-surface)] transition-transform duration-200 hover:-translate-y-1">
           <p class="text-3xl sm:text-5xl font-mono font-bold text-[var(--sw-text-1)] tracking-tight">{{ totalSlides }}</p>
           <p class="mt-2 text-xs font-mono uppercase tracking-wider text-[var(--sw-text-3)]">Slides Preserved</p>
         </div>
 
-        <div class="p-6 rounded-2xl border border-[var(--sw-border)] bg-[var(--sw-surface-1)] transition-transform duration-200 hover:-translate-y-1">
+        <div class="p-6 rounded-card border border-[var(--sw-border)] bg-[var(--sw-surface)] transition-transform duration-200 hover:-translate-y-1">
           <p class="text-3xl sm:text-5xl font-mono font-bold text-[var(--sw-text-1)] tracking-tight">{{ speaker?.stats?.totalTalks ?? '15+' }}</p>
           <p class="mt-2 text-xs font-mono uppercase tracking-wider text-[var(--sw-text-3)]">Talk Deliveries</p>
         </div>
 
-        <div class="p-6 rounded-2xl border border-[var(--sw-border)] bg-[var(--sw-surface-1)] transition-transform duration-200 hover:-translate-y-1">
+        <div class="p-6 rounded-card border border-[var(--sw-border)] bg-[var(--sw-surface)] transition-transform duration-200 hover:-translate-y-1">
           <p class="text-3xl sm:text-5xl font-mono font-bold text-[var(--sw-text-1)] tracking-tight">{{ speaker?.stats?.conferencesCount ?? '10+' }}</p>
           <p class="mt-2 text-xs font-mono uppercase tracking-wider text-[var(--sw-text-3)]">Conferences &amp; Events</p>
         </div>
@@ -199,7 +199,7 @@ useHead({
     </section>
 
     <!-- Architecture & Stack Details -->
-    <section aria-label="System architecture" class="p-6 sm:p-8 rounded-2xl border border-[var(--sw-border)] bg-[var(--sw-surface-1)]">
+    <section aria-label="System architecture" class="p-6 sm:p-8 rounded-card border border-[var(--sw-border)] bg-[var(--sw-surface)]">
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
           <h3 class="font-display text-lg font-semibold text-[var(--sw-text-1)]">System Architecture</h3>
@@ -229,7 +229,7 @@ useHead({
             :href="link.url"
             target="_blank"
             rel="noopener noreferrer"
-            class="inline-flex items-center gap-2 h-10 px-4 rounded-xl border border-[var(--sw-border)] bg-[var(--sw-surface-1)] font-sans text-sm font-medium text-[var(--sw-text-1)] transition-all duration-150 hover:border-[var(--sw-primary)] hover:text-[var(--sw-primary)] hover:bg-[var(--sw-surface-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sw-focus-ring)]"
+            class="inline-flex items-center gap-2 h-10 px-4 rounded-xl border border-[var(--sw-border)] bg-[var(--sw-surface)] font-sans text-sm font-medium text-[var(--sw-text-1)] transition-all duration-150 hover:border-[var(--sw-primary)] hover:text-[var(--sw-primary)] hover:bg-[var(--sw-surface-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sw-focus-ring)]"
           >
             <span>{{ link.label }}</span>
             <svg class="w-3.5 h-3.5 text-[var(--sw-text-3)]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
