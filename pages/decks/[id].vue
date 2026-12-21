@@ -26,6 +26,29 @@ const talkLength = computed(() => {
 const selectedVersion = ref(deck.value!.currentVersion)
 const frameLoaded = ref(false)
 
+// Issue 106: a real Tab into the sandboxed iframe leaves :focus-within unset in
+// Chromium, so track it ourselves. The page window blurs as focus enters the
+// frame; activeElement settles a tick later. Focus back on the page clears it.
+const frame = ref<HTMLIFrameElement | null>(null)
+const deckFocused = ref(false)
+let tick: ReturnType<typeof setTimeout> | undefined
+const onWinBlur = () => {
+  clearTimeout(tick)
+  tick = setTimeout(() => { deckFocused.value = !!frame.value && document.activeElement === frame.value })
+}
+const onPageFocus = (e: Event) => { deckFocused.value = !!frame.value && e.target === frame.value }
+onMounted(() => {
+  window.addEventListener('blur', onWinBlur)
+  window.addEventListener('focus', onPageFocus)
+  document.addEventListener('focusin', onPageFocus)
+})
+onUnmounted(() => {
+  clearTimeout(tick)
+  window.removeEventListener('blur', onWinBlur)
+  window.removeEventListener('focus', onPageFocus)
+  document.removeEventListener('focusin', onPageFocus)
+})
+
 // Each version is a delivery of the talk at a different event. Most labels
 // already name the event and year; only add the date when they don't, so the
 // closed select stays short enough to show "(current)".
@@ -152,7 +175,8 @@ defineOgImage({
       class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-page-x py-2.5 border-b border-[var(--sw-border)] bg-[var(--sw-surface)]">
       <!-- Left: back + title + event -->
       <div class="flex items-center gap-3 min-w-0">
-        <NuxtLink to="/"
+        <NuxtLink
+          to="/"
           class="shrink-0 inline-flex items-center justify-center min-h-[44px] min-w-[44px] shrink-0 text-xs text-[var(--sw-text-3)] rounded hover:text-[var(--sw-primary)] focus-visible:underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--sw-focus-ring)] transition-colors">
           ← Back
         </NuxtLink>
@@ -163,7 +187,8 @@ defineOgImage({
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <a v-if="deck.conferenceUrl" :href="deck.conferenceUrl" target="_blank" rel="noopener noreferrer"
+        <a
+          v-if="deck.conferenceUrl" :href="deck.conferenceUrl" target="_blank" rel="noopener noreferrer"
           class="sw-status sw-status--delivered hover:border-[var(--sw-primary)] transition-colors duration-fast">
           {{ deck.conference }}
           <span class="sr-only">(opens in new tab)</span>
@@ -180,7 +205,8 @@ defineOgImage({
 
         <a v-if="deck.videoUrl" :href="deck.videoUrl" target="_blank" rel="noopener noreferrer" class="sw-btn-secondary">
           <svg class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            <path
+              stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
               d="M15 10l4.553-2.069A1 1 0 0121 8.82v6.36a1 1 0 01-1.447.9L15 14M3 8a2 2 0 012-2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8z" />
           </svg>
           Watch Recording
@@ -216,12 +242,25 @@ defineOgImage({
       itself, so everything below it (Related Talks) is reachable. Previously
       the whole page was locked to calc(100vh - 56px) and that content sat
       outside the visible box.
+
+      Issue 106: the iframe's own outline is invisible from here, so show focus on
+      the wrapper (data-focused from script, :focus-within as a fallback). The
+      ring sits on an ::after overlay (z-10, no pointer events): an inset shadow
+      on the wrapper itself would paint under the full-size iframe child.
+      Two-tone: 3px focus ring on top of a 2px page-colour band, so the ring
+      always meets the band (token is 3:1+ against the page bg) whatever the
+      slide colour underneath.
     -->
-    <div class="relative w-full bg-[var(--sw-surface-2)]" style="height: calc(100vh - 13.75rem); min-height: 420px;">
+    <div
+      :data-focused="deckFocused || undefined"
+      class="relative w-full bg-[var(--sw-surface-2)] after:absolute after:inset-0 after:z-10 after:pointer-events-none data-[focused]:after:shadow-[inset_0_0_0_3px_var(--sw-focus-ring),inset_0_0_0_5px_var(--sw-bg)] focus-within:after:shadow-[inset_0_0_0_3px_var(--sw-focus-ring),inset_0_0_0_5px_var(--sw-bg)]"
+      style="height: calc(100vh - 13.75rem); min-height: 420px;">
       <div v-if="!frameLoaded" class="absolute inset-0 sw-skeleton rounded-none" aria-hidden="true" />
-      <iframe :src="revealSrc" :title="`${deck.title} presentation`" sandbox="allow-scripts"
+      <iframe
+        ref="frame"
+        :src="revealSrc" :title="`${deck.title} presentation`" sandbox="allow-scripts"
         aria-describedby="deck-keyboard-hint"
-        class="relative w-full h-full border-0" allow="fullscreen" @load="frameLoaded = true" />
+        class="relative w-full h-full border-0" allow="fullscreen" @load="frameLoaded = true" @blur="deckFocused = false" />
     </div>
     <p id="deck-keyboard-hint" class="sw-keyboard-hint px-page-x py-2 font-sans text-xs text-[var(--sw-text-3)] border-b border-[var(--sw-border)] bg-[var(--sw-surface)]">
       <kbd class="font-mono">←</kbd> <kbd class="font-mono">→</kbd> move through slides · <kbd class="font-mono">F</kbd> full screen · <kbd class="font-mono">Tab</kbd> continues past the deck’s links
