@@ -1,6 +1,6 @@
 # Slide Warehouse
 
-[![CI](https://github.com/Nerajno/slide_warehouse/actions/workflows/ci.yml/badge.svg)](https://github.com/Nerajno/slide_warehouse/actions/workflows/ci.yml)
+[![CI](https://github.com/Nerajno/slide_warehouse/actions/workflows/ci.yml/badge.svg)](https://github.com/Nerajno/slide_warehouse/actions/workflows/ci.yml) [![Netlify Status](https://api.netlify.com/api/v1/badges/8a740d32-adc3-4a57-a121-5c2493fe328f/deploy-status)](https://app.netlify.com/projects/stellular-duckanoo-18bf92/deploys) [![Link Check](https://github.com/Nerajno/slide_warehouse/actions/workflows/links.yml/badge.svg)](https://github.com/Nerajno/slide_warehouse/actions/workflows/links.yml) [![Tests](https://img.shields.io/badge/tests-44%20Vitest%20%2B%2018%20E2E-059669)](https://github.com/Nerajno/slide_warehouse/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](#license)
 
 A self-hosted Reveal.js presentation repository for browsing, searching, and sharing conference talks.
 
@@ -16,6 +16,7 @@ A self-hosted Reveal.js presentation repository for browsing, searching, and sha
 
 - [Features](#features)
 - [Documentation](#documentation)
+- [Changelog](./CHANGELOG.md)
 - [Prerequisites](#prerequisites)
 - [Setup](#setup)
 - [Scripts](#scripts)
@@ -49,6 +50,7 @@ A self-hosted Reveal.js presentation repository for browsing, searching, and sha
 - [Case Study](./docs/case-study.md) — problem statement, success criteria, verified outcomes, v2 improvements, and 10-minute walkthrough outline
 - [Architecture](./docs/architecture.md) — system overview, data flow, and build pipeline
 - [Architecture Decision Records (ADRs)](./docs/adr/README.md) — key tradeoffs across content, deploy, styling, tokens, and analytics
+- [Changelog](./CHANGELOG.md) — monthly history of merged pull requests
 
 ---
 

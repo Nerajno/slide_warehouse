@@ -97,10 +97,17 @@ export default defineNuxtConfig({
       title: 'Slide Warehouse',
       meta: [
         { name: 'description', content: 'Browse, search, and share Reveal.js presentations by @Nerajno' },
+        { name: 'theme-color', content: '#090f0c' },
         { property: 'og:site_name', content: 'Slide Warehouse' },
         { property: 'og:image', content: `${siteUrl}/og-default.png` },
         { name: 'twitter:card', content: 'summary_large_image' },
         { name: 'twitter:image', content: `${siteUrl}/og-default.png` },
+      ],
+      link: [
+        { rel: 'icon', href: '/favicon.ico', sizes: '32x32' },
+        { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
+        { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png' },
+        { rel: 'manifest', href: '/site.webmanifest' },
       ],
       script: [
         {
