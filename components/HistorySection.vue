@@ -43,7 +43,7 @@ const byYear = computed(() => {
       <div class="lg:col-span-4 max-w-2xl">
         <h2 id="history-heading" class="sw-section-head">2025–2026 Circuit</h2>
         <p class="sw-section-lede mt-5">
-          From Atlanta to Lincoln — conferences, meetups, and community events across the US.
+          From Boise to Orlando — conferences, meetups, and community events across the US.
         </p>
         <p
           class="font-sans text-sm text-[var(--sw-text-3)] mt-4 tabular-nums"
