@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Tag, SearchParams } from '~/types'
+import type { Tag, SearchParams, DeckFrontmatter } from '~/types'
 
 const store = useDeckStore()
 const { pending } = useDecks()
@@ -25,12 +25,11 @@ const TAGS = computed<Tag[]>(() => {
   return [...seen].sort() as Tag[]
 })
 
-const filteredDecks = computed(() => {
+const matchingDecks = computed(() => {
   let list = [...(store.allDecks ?? [])]
   if (store.activeTags.length) {
     list = list.filter(d => d.tags.some(t => store.activeTags.includes(t)))
   }
-  // Search was mounted but never applied here, so typing filtered nothing.
   const q = store.searchQuery?.trim().toLowerCase()
   if (q) {
     list = list.filter(d =>
@@ -39,11 +38,33 @@ const filteredDecks = computed(() => {
       || d.tags?.some(t => t.toLowerCase().includes(q))
     )
   }
-  if (store.sort === 'oldest') list.sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+  return list
+})
+
+/**
+ * Spotlight deck (issue 147): pick the newest displayed deck with
+ * `featured: true` among current matches; if none are featured, fall back to
+ * the newest matching deck. Sort reorders the grid below only.
+ */
+const newestFirst = (a: DeckFrontmatter, b: DeckFrontmatter) =>
+  (b.createdAt ?? '').localeCompare(a.createdAt ?? '')
+
+const spotlightDeck = computed<DeckFrontmatter | null>(() => {
+  const list = matchingDecks.value
+  if (!list.length) return null
+  const featured = list.filter(d => d.featured).sort(newestFirst)
+  if (featured.length) return featured[0]!
+  return [...list].sort(newestFirst)[0]!
+})
+
+const gridDecks = computed(() => {
+  const leadId = spotlightDeck.value?.id
+  const list = matchingDecks.value.filter(d => d.id !== leadId)
+  if (store.sort === 'oldest') list.sort((a, b) => (a.createdAt ?? '').localeCompare(b.createdAt ?? ''))
   else if (store.sort === 'az') list.sort((a, b) => a.title.localeCompare(b.title))
   else if (store.sort === 'za') list.sort((a, b) => b.title.localeCompare(a.title))
   else if (store.sort === 'recently-updated') list.sort((a, b) => (b.updatedAt ?? '').localeCompare(a.updatedAt ?? ''))
-  else list.sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+  else list.sort(newestFirst)
   return list
 })
 
@@ -72,17 +93,11 @@ const isFiltered = computed(() => store.activeTags.length > 0 || !!store.searchQ
   <section id="decks" aria-labelledby="decks-heading" class="border-t border-[var(--sw-border)] py-section-xl px-page-x lg:px-page-x-lg">
     <div class="max-w-page mx-auto">
       <!--
-        No FeaturedDeck component here. The hero already surfaces one deck, and
-        the featured row in the list below carries its own badge and emerald
-        border — mounting it here put the same talk on screen three times.
+        One promoted deck lives here as the spotlight above the grid (issue 147),
+        replacing the old hero "Most recent" card so the same talk never shows twice.
       -->
       <h2 id="decks-heading" class="sw-section-head">Browse Decks</h2>
 
-      <!--
-        Operate surface: the controls are the point, so they sit directly under
-        the heading at working density rather than being spaced like a brand
-        section. Search first — it is the fastest path to a known deck.
-      -->
       <div class="mt-8 flex flex-col lg:flex-row lg:items-center gap-3">
         <div class="lg:max-w-md lg:flex-1">
           <SearchBar />
@@ -125,29 +140,28 @@ const isFiltered = computed(() => store.activeTags.length > 0 || !!store.searchQ
       </div>
 
       <!-- Result count -->
-      <p class="font-sans text-sm text-[var(--sw-text-3)] mt-6 mb-4 h-5">
+      <p class="font-sans text-sm text-[var(--sw-text-3)] mt-6 mb-4 h-5 tabular-nums">
         <template v-if="!pending">
-          Showing {{ filteredDecks.length }} of {{ totalCount }} deck{{ totalCount !== 1 ? 's' : '' }}
+          Showing {{ matchingDecks.length }} of {{ totalCount }} deck{{ totalCount !== 1 ? 's' : '' }}
         </template>
       </p>
 
       <!-- Deck list -->
       <div aria-live="polite">
-        <!-- Skeleton — matches the real row height so nothing jumps on load -->
         <div v-if="pending" class="space-y-4">
           <div v-for="n in 4" :key="n" class="sw-skeleton h-36" />
         </div>
 
-        <!-- Decks -->
-        <div v-else-if="filteredDecks.length" class="space-y-3">
-          <DeckCard v-for="deck in filteredDecks" :key="deck.id" :deck="deck" row />
-        </div>
+        <template v-else-if="spotlightDeck">
+          <!-- Featured spotlight (issue 147), rendered through the single DeckCard component. -->
+          <DeckCard :deck="spotlightDeck" spotlight />
 
-        <!--
-          Two genuinely different empty states. "Nothing matched your filters"
-          is recoverable and says how; "nothing published yet" is not, and
-          pretending otherwise would offer a button that does nothing.
-        -->
+          <!-- Remaining decks — spotlight is excluded above. -->
+          <div v-if="gridDecks.length" class="mt-4 space-y-3">
+            <DeckCard v-for="deck in gridDecks" :key="deck.id" :deck="deck" row />
+          </div>
+        </template>
+
         <div v-else-if="isFiltered" class="sw-empty-state" role="status">
           <svg class="sw-empty-state__icon" aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
           <p class="sw-empty-state__title">No decks match</p>

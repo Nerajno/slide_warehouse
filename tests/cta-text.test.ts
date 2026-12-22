@@ -8,8 +8,9 @@ async function src(path: string): Promise<string> {
 const CORRECT_ARROW = '<span aria-hidden="true">→</span>'
 
 describe('#22 CTA button text consistency', () => {
-  it('HeroSection "Open deck" CTA uses aria-hidden arrow span', async () => {
-    const text = await src('components/HeroSection.vue')
+  // Hero "Most recent" card moved to the DecksSection spotlight (rendered via DeckCard).
+  it('DeckCard spotlight "Open deck" CTA uses aria-hidden arrow span', async () => {
+    const text = await src('components/DeckCard.vue')
     expect(text).toContain(`Open deck ${CORRECT_ARROW}`)
   })
 

@@ -3,10 +3,11 @@ import type { DeckFrontmatter } from '~/types'
 import { tagClass } from '~/types'
 
 /**
- * The one deck card (issue 105). `row` lays it out as the home list row (content
- * left, meta and actions right from `sm`); the default stacks for grids.
+ * The one deck card (issue 105). `spotlight` renders the two-column featured
+ * lead with a SlidePreview (issue 147); `row` lays it out as a home list row
+ * (content left, meta and actions right from `sm`); the default stacks for grids.
  */
-const props = defineProps<{ deck: DeckFrontmatter; row?: boolean }>()
+const props = defineProps<{ deck: DeckFrontmatter; row?: boolean; spotlight?: boolean }>()
 
 const href = computed(() => `/decks/${props.deck.id}`)
 const latestEvent = computed(() => props.deck.events?.at(-1) ?? props.deck.conference ?? '')
@@ -18,9 +19,59 @@ const length = computed(() => props.deck.tier ?? `${props.deck.durationMinutes}m
     Stretched link (issue 104): the title is the card's only link; its ::after
     covers the card, so the whole card is the target and the focus ring.
     Copy button, topic chips and description sit above it (relative + z-raised).
-    No thumbnail: these decks have no rendered preview, the title is the artifact.
   -->
   <article
+    v-if="spotlight"
+    data-spotlight
+    class="sw-deck-card sw-deck-card--featured group grid grid-cols-1 lg:grid-cols-12 gap-6 items-center"
+  >
+    <div class="lg:col-span-5">
+      <SlidePreview :deck="deck" variant="solid" />
+    </div>
+
+    <div class="lg:col-span-7 flex flex-col gap-3 min-w-0">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="sw-badge-featured">Featured</span>
+        <span v-if="latestEvent" class="sw-deck-card__conference truncate">{{ latestEvent }}</span>
+      </div>
+
+      <h3 class="font-display font-semibold text-3xl sm:text-4xl text-[var(--sw-text-1)] leading-tight text-pretty">
+        <NuxtLink :to="href" class="sw-deck-card__link">{{ deck.title }}</NuxtLink>
+      </h3>
+
+      <p class="sw-deck-card__description relative z-raised text-pretty max-w-2xl">
+        {{ deck.description }}
+      </p>
+
+      <div class="flex flex-wrap gap-1.5">
+        <NuxtLink v-for="tag in deck.tags" :key="tag" :to="`/topics/${encodeURIComponent(tag)}`" :class="[tagClass(tag), 'z-raised']"><span class="sr-only">Topic: </span>{{ tag }}</NuxtLink>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-[var(--sw-border)]">
+        <div class="sw-deck-card__meta flex flex-wrap gap-3">
+          <span>
+            <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+            {{ deck.slideCount }} slides
+          </span>
+          <span>
+            <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            {{ length }}
+          </span>
+          <span v-if="deck.currentVersion">v{{ deck.currentVersion }}</span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span class="relative z-raised">
+            <ShareButton :url="href" :title="deck.title" compact />
+          </span>
+          <span class="sw-deck-card__cta" aria-hidden="true">Open deck <span aria-hidden="true">→</span></span>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <article
+    v-else
     class="sw-deck-card group gap-4"
     :class="[row ? 'sm:flex-row sm:items-start' : 'h-full', { 'sw-deck-card--featured': deck.featured }]"
   >
