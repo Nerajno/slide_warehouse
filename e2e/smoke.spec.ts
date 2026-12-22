@@ -96,3 +96,23 @@ test('favicon set and web manifest return 200 with non-empty bodies', async ({ r
     expect(type, `${asset.path} content-type`).toMatch(asset.contentType)
   }
 })
+
+test('hero stats display final values immediately under prefers-reduced-motion', async ({ browser }) => {
+  const context = await browser.newContext({ reducedMotion: 'reduce' })
+  const page = await context.newPage()
+  await page.goto('/')
+
+  const statLinks = page.locator('a.sw-stat-block')
+  await expect(statLinks).toHaveCount(4)
+
+  const count = await statLinks.count()
+  for (let i = 0; i < count; i++) {
+    const link = statLinks.nth(i)
+    const label = await link.getAttribute('aria-label')
+    const displayed = (await link.locator('.sw-stat-block__number').textContent())?.trim()
+    expect(label).toBeTruthy()
+    expect(displayed).toBe(label!.split(' ')[0])
+  }
+
+  await context.close()
+})
