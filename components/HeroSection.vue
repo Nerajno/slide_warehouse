@@ -39,6 +39,8 @@ const stats = computed(() => [
 const statsRef = ref<HTMLElement | null>(null)
 const displayValues = ref(stats.value.map(s => s.value))
 const prefersReducedMotion = ref(false)
+let observer: IntersectionObserver | null = null
+let rafId: number | null = null
 
 onMounted(() => {
   prefersReducedMotion.value = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -50,7 +52,7 @@ onMounted(() => {
   const ON_SCREEN_FROM = 0.6
   let first = true
   let from = 0
-  const observer = new IntersectionObserver(
+  observer = new IntersectionObserver(
     (entries) => {
       const visible = entries[0].isIntersecting
       if (first) {
@@ -59,7 +61,8 @@ onMounted(() => {
         first = false
       }
       if (!visible) return
-      observer.disconnect()
+      observer?.disconnect()
+      observer = null
 
       const duration = from ? 800 : 1200
       const start = performance.now()
@@ -70,15 +73,28 @@ onMounted(() => {
         const progress = Math.min(elapsed / duration, 1)
         const ease = 1 - Math.pow(1 - progress, 3)
         displayValues.value = targets.map(t => Math.round(t * (from + (1 - from) * ease)))
-        if (progress < 1) requestAnimationFrame(tick)
+        if (progress < 1) {
+          rafId = requestAnimationFrame(tick)
+        } else {
+          rafId = null
+        }
       }
 
-      requestAnimationFrame(tick)
+      rafId = requestAnimationFrame(tick)
     },
     { threshold: 0.2 }
   )
 
   if (statsRef.value) observer.observe(statsRef.value)
+})
+
+onBeforeUnmount(() => {
+  observer?.disconnect()
+  observer = null
+  if (rafId !== null) {
+    cancelAnimationFrame(rafId)
+    rafId = null
+  }
 })
 
 watch(stats, (val) => {
