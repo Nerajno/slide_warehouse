@@ -32,7 +32,9 @@ function handleKeydown(e: KeyboardEvent) {
         to="/"
         class="inline-flex min-h-[44px] items-center rounded focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--sw-focus-ring)]"
       >
-        <span class="font-mono text-sm text-[var(--sw-text-3)]">slides.</span><span class="text-sm font-semibold text-[var(--sw-text-1)]">developingdvlpr</span>
+        <span class="font-mono text-sm text-[var(--sw-text-3)]">slides.</span><span class="text-sm font-semibold text-[var(--sw-text-1)]">developingdvlpr</span>{{ ' ' }}<span
+          class="ml-1.5 hidden shrink-0 items-center rounded-pill border border-[var(--sw-border)] bg-[var(--sw-surface-2)] px-1.5 py-0.5 font-mono text-xs leading-none text-[var(--sw-text-3)] min-[360px]:inline-flex"
+        >v1</span>
       </NuxtLink>
 
       <!-- Desktop nav -->
