@@ -18,12 +18,13 @@ const PAIRS: [string, string, number][] = [
     ['--sw-bg', '--sw-surface', '--sw-surface-2'].map(b => [t, b, TEXT] as [string, string, number])),
   ['--sw-primary', '--sw-surface', TEXT],        // links, "Open deck"
   ['--sw-primary', '--sw-bg', TEXT],
-  ['--sw-primary-text', '--sw-primary-bg', TEXT],
-  ['--sw-on-primary', '--sw-primary-solid', TEXT],
+  ['--sw-primary-text', '--sw-primary-bg', TEXT], // SlidePreview tint meta
+  ['--sw-text-1', '--sw-primary-bg', TEXT],       // SlidePreview tint title
+  ['--sw-on-primary', '--sw-primary-solid', TEXT], // SlidePreview solid title/meta
   ['--sw-accent', '--sw-surface', TEXT],
   ['--sw-accent-text', '--sw-accent-bg', TEXT],
   ['--sw-on-accent', '--sw-accent-solid', TEXT],
-  ['--sw-on-cta', '--sw-cta', TEXT],
+  ['--sw-on-cta', '--sw-cta', TEXT],              // SlidePreview ink title/meta
   ['--sw-on-cta', '--sw-cta-hover', TEXT],
   ['--sw-danger-text', '--sw-danger-bg', TEXT],
   ['--sw-success-text', '--sw-success-bg', TEXT],

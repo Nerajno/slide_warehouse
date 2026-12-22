@@ -18,6 +18,9 @@ events: ["TechBridge Spring 2025", "Orlando Devs 2025"]
 tier: "30min"
 status: "delivered"
 downloadable: true
+preview:
+  variant: "plain"
+  line: "From learning to code to getting paid"
 ---
 
 Practical, no-fluff guidance on bridging the gap between learning to code

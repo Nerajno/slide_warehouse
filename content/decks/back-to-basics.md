@@ -23,6 +23,9 @@ conference: "Boise Code Camp"
 location: "Boise, ID"
 status: "delivered"
 downloadable: true
+preview:
+  variant: "ink"
+  line: "11 JS concepts before Vue 3"
 ---
 
 JavaScript fundamentals talk covering 11 essential concepts — variables, template literals, arrow functions, destructuring, and more — as prerequisites for effective Vue 3 development.

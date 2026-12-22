@@ -15,12 +15,19 @@ const suggestions = computed(() => {
     .map(d => d.title)
     .filter(t => t?.toLowerCase().includes(q))
 
+  const events = [...new Set(
+    store.allDecks.flatMap(d => [
+      ...(d.events ?? []),
+      ...(d.conference ? [d.conference] : []),
+    ]).filter(e => e.toLowerCase().includes(q))
+  )]
+
   const tags = [...new Set(
     store.allDecks.flatMap(d => d.tags ?? [])
       .filter(t => t.toLowerCase().includes(q))
   )]
 
-  return [...new Set([...titles, ...tags])].slice(0, 8)
+  return [...new Set([...titles, ...events, ...tags])].slice(0, 8)
 })
 
 let timer: ReturnType<typeof setTimeout>
@@ -90,7 +97,7 @@ onMounted(() => {
       :aria-expanded="showSuggestions && suggestions.length > 0"
       aria-controls="search-listbox"
       :aria-activedescendant="activeIndex >= 0 ? `suggestion-${activeIndex}` : undefined"
-      placeholder="Search by title, description, or tags…"
+      placeholder="Search title, event, or tag…"
       class="sw-input pr-10"
       @input="handleInput"
       @keydown="handleKeydown"

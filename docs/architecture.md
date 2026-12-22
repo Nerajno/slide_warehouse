@@ -188,6 +188,7 @@ erDiagram
     boolean featured "optional"
     boolean displayedStatus "default true"
     boolean mostRecent "optional"
+    object preview "optional ({ variant, line? })"
     string revealBasePath "optional"
     string createdAt "optional"
     string updatedAt "optional"
@@ -291,6 +292,7 @@ erDiagram
 | `featured` | `z.boolean()` | Optional | Featured flag. |
 | `displayedStatus` | `z.boolean()` | Default `true` | `false` hides deck from lists/stats, 404s `/decks/:id`, and strips reveals from build output. |
 | `mostRecent` | `z.boolean()` | Optional | Marks the deck highlighted by `HeroSection.vue`. |
+| `preview` | `z.object({ variant, line? })` | Optional | HTML `SlidePreview` variant (`'solid'`, `'tint'`, `'ink'`, `'plain'`, default `'tint'`) and optional subtitle `line`. |
 | `revealBasePath` | `z.string()` | Optional | Public URL base path (e.g. `'/reveals/networking-talk'`). |
 | `createdAt` | `z.string()` | Optional | ISO date string. |
 | `updatedAt` | `z.string()` | Optional | ISO date string used for sorting. |

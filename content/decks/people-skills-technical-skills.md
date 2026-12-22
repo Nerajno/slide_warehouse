@@ -25,6 +25,9 @@ events: ["Connect.Tech 2025", "Orlando Code Camp 2026"]
 tier: "45min"
 status: "delivered"
 downloadable: true
+preview:
+  variant: "solid"
+  line: "Debug the hardest engineering systems"
 ---
 
 A talk exploring why empathy, communication, and collaboration are
