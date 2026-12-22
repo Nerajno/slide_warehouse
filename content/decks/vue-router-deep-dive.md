@@ -23,6 +23,9 @@ events: ["VueConf US 2025", "DevNexus 2026"]
 tier: "60min"
 status: "delivered"
 downloadable: true
+preview:
+  variant: "ink"
+  line: "Routes, layouts, guards, demos"
 ---
 
 A comprehensive walkthrough of Vue Router 4: dynamic routing, nested views,

@@ -29,6 +29,10 @@ export default defineContentConfig({
         featured: z.boolean().optional(),
         displayedStatus: z.boolean().default(true),
         mostRecent: z.boolean().optional(),
+        preview: z.object({
+          variant: z.enum(['solid', 'tint', 'ink', 'plain']).default('tint'),
+          line: z.string().optional(),
+        }).optional(),
         revealBasePath: z.string().optional(),
         createdAt: z.string().optional(),
         updatedAt: z.string().optional(),

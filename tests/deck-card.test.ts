@@ -61,7 +61,32 @@ describe('#104 the title is the card link', () => {
   })
 
   it('row layout is the home list row', async () => {
-    expect((await mount(true)).find('article').classes()).toContain('sm:flex-row')
+    const w = await mount(true)
+    expect(w.find('article').classes()).toContain('sm:flex-row')
+    expect(w.find('[aria-hidden="true"][data-variant]').exists()).toBe(false)
+  })
+
+  it('grid card renders decorative SlidePreview defaulting to tint; spotlight uses solid and line', async () => {
+    const w = await mount(false)
+    const preview = w.find('[aria-hidden="true"][data-variant]')
+    expect(preview.exists()).toBe(true)
+    expect(preview.attributes('data-variant')).toBe('tint')
+    expect(preview.attributes('aria-hidden')).toBe('true')
+    expect(w.find('article').classes()).toContain('h-full')
+
+    const spotlightDeck = {
+      ...deck,
+      featured: true,
+      preview: { variant: 'ink', line: 'Lead subtitle' },
+    } as unknown as DeckFrontmatter
+    const sw = await mountSuspended(DeckCard, {
+      props: { deck: spotlightDeck, spotlight: true },
+      global: { renderStubDefaultSlot: true },
+    })
+    const sp = sw.find('[data-spotlight] [aria-hidden="true"][data-variant]')
+    expect(sp.exists()).toBe(true)
+    expect(sp.attributes('data-variant')).toBe('solid')
+    expect(sp.text()).toContain('Lead subtitle')
   })
 })
 

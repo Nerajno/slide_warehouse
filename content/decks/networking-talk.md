@@ -23,6 +23,9 @@ conference: "Boise Code Camp"
 location: "Boise, ID"
 status: "delivered"
 downloadable: true
+preview:
+  variant: "tint"
+  line: "Connections that compound"
 ---
 
 Practical reframe on developer networking — why it feels broken, why it isn't, and how to build genuine connections that compound over a career.

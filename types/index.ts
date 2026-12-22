@@ -20,6 +20,11 @@ export interface DeckVersion {
   displayedStatus?: boolean;
 }
 
+export interface DeckPreview {
+  variant: 'solid' | 'tint' | 'ink' | 'plain';
+  line?: string;
+}
+
 export interface DeckFrontmatter {
   id: string;
   title: string;
@@ -36,6 +41,7 @@ export interface DeckFrontmatter {
   /** `false` hides the deck from every list and 404s its page. Defaults to `true`. */
   displayedStatus?: boolean;
   mostRecent?: boolean;
+  preview?: DeckPreview;
   resources?: Resource[];
   events?: string[];
   thumbnail?: string;
@@ -55,7 +61,7 @@ export interface Deck extends DeckFrontmatter {
 export interface SearchParams {
   q?: string;
   tags?: string;
-  sort?: 'newest' | 'oldest' | 'az' | 'za' | 'recently-updated';
+  sort?: 'newest' | 'oldest' | 'az' | 'za' | 'recently-updated' | 'slides';
 }
 
 export interface Resource {

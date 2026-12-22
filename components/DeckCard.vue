@@ -26,7 +26,7 @@ const length = computed(() => props.deck.tier ?? `${props.deck.durationMinutes}m
     class="sw-deck-card sw-deck-card--featured group grid grid-cols-1 lg:grid-cols-12 gap-6 items-center"
   >
     <div class="lg:col-span-5">
-      <SlidePreview :deck="deck" variant="solid" />
+      <SlidePreview :deck="deck" variant="solid" :line="deck.preview?.line" />
     </div>
 
     <div class="lg:col-span-7 flex flex-col gap-3 min-w-0">
@@ -75,6 +75,13 @@ const length = computed(() => props.deck.tier ?? `${props.deck.durationMinutes}m
     class="sw-deck-card group gap-4"
     :class="[row ? 'sm:flex-row sm:items-start' : 'h-full', { 'sw-deck-card--featured': deck.featured }]"
   >
+    <SlidePreview
+      v-if="!row"
+      :deck="deck"
+      :variant="deck.preview?.variant ?? 'tint'"
+      :line="deck.preview?.line"
+    />
+
     <div class="flex-1 min-w-0">
       <div v-if="deck.featured || latestEvent" class="flex items-center gap-2 mb-1">
         <span v-if="deck.featured" class="sw-badge-featured">Featured</span>
