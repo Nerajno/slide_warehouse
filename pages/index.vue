@@ -23,4 +23,5 @@ useHead({
   <HeroSection />
   <DecksSection />
   <HistorySection />
+  <SpeakerSection />
 </template>

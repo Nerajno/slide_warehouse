@@ -6,6 +6,7 @@ import ShareButton from '../components/ShareButton.vue'
 import SiteFooter from '../components/SiteFooter.vue'
 import SiteNav from '../components/SiteNav.vue'
 import SpeakerBio from '../components/SpeakerBio.vue'
+import SpeakerSection from '../components/SpeakerSection.vue'
 
 const speaker = vi.hoisted(() => ({ name: 'Nerando Johnson', socialHandles: { x: 'nerajno', github: 'Nerajno', devto: 'nerajno' }, links: [] }))
 mockNuxtImport('queryCollection', () => () => {
@@ -42,9 +43,15 @@ describe('#68 touch targets', () => {
     expect(btn.classes()).toContain('sw-touch')
   })
 
-  it('footer social links get the touch utility', async () => {
-    const links = (await mountSuspended(SiteFooter)).findAll('a.h-9')
+  it('speaker section social links get the touch utility', async () => {
+    const links = (await mountSuspended(SpeakerSection)).findAll('a.h-9')
     expect(links).toHaveLength(3)
+    for (const a of links) expect(a.classes()).toContain('sw-touch')
+  })
+
+  it('footer links get the touch utility', async () => {
+    const links = (await mountSuspended(SiteFooter)).findAll('a, [to]')
+    expect(links.length).toBeGreaterThanOrEqual(3)
     for (const a of links) expect(a.classes()).toContain('sw-touch')
   })
 

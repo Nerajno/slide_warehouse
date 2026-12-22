@@ -39,6 +39,14 @@ describe('#23 social links accessibility', () => {
     expect(text).toContain('https://dev.to/')
   })
 
+  it('SpeakerSection external links have rel="noopener noreferrer"', async () => {
+    const text = await src('components/SpeakerSection.vue')
+    const blankLinks = [...text.matchAll(/target="_blank"/g)]
+    expect(blankLinks.length).toBeGreaterThanOrEqual(3)
+    const relLinks = [...text.matchAll(/rel="noopener noreferrer"/g)]
+    expect(relLinks.length).toBe(blankLinks.length)
+  })
+
   it('about.vue external links have rel="noopener noreferrer"', async () => {
     const text = await src('pages/about.vue')
     const hasBlankLinks = text.includes('target="_blank"')
