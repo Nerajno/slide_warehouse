@@ -1,17 +1,12 @@
 <script setup lang="ts">
-import type { DeckFrontmatter } from '~/types'
-
 const { data: decksData } = await useAsyncData('hero-decks',
   async () => (await queryCollection('decks').select('id', 'slideCount', 'displayedStatus', 'versions').all()).filter(isDisplayed)
 )
 const { data: speakerData } = await useAsyncData('hero-speaker',
   () => queryCollection('speaker').first()
 )
-const { data: recentDeck } = await useAsyncData('hero-recent',
-  async () => {
-    const row = await queryCollection('decks').where('mostRecent', '=', true).first()
-    return row && isDisplayed(row) ? { ...row, id: deckSlug(row) } : null
-  }
+const { data: historyData } = await useAsyncData('hero-history-years',
+  () => queryCollection('history').select('year').all()
 )
 
 const deckCount = computed(() => decksData.value?.length ?? 0)
@@ -19,19 +14,25 @@ const slideCount = computed(() => decksData.value?.reduce((s, d) => s + (d.slide
 const talkCount = computed(() => speakerData.value?.stats?.totalTalks ?? 0)
 const confCount = computed(() => speakerData.value?.stats?.conferencesCount ?? 0)
 
-const stats = computed(() => [
-  { value: deckCount.value,  label: 'Decks'       },
-  { value: slideCount.value, label: 'Slides'      },
-  { value: talkCount.value,  label: 'Deliveries'  },
-  { value: confCount.value,  label: 'Conferences' },
-])
+const speakerName = computed(() => speakerData.value?.name ?? 'Nerando Johnson')
+const stagePhotoSrc = '/hero-stage-placeholder.svg'
+const stageYears = computed(() => {
+  const since = speakerData.value?.stats?.since
+  const years = (historyData.value ?? [])
+    .map(e => Number(e.year))
+    .filter(y => Number.isFinite(y) && y > 0)
+  const latest = years.length ? Math.max(...years) : undefined
+  if (since && latest && latest >= since) return `${since}–${latest}`
+  if (since) return `${since}–present`
+  return latest ? String(latest) : ''
+})
 
-const recentDeckUrl = computed(() =>
-  recentDeck.value ? `/decks/${recentDeck.value.id}` : '#decks'
-)
-const recentConf = computed(() =>
-  (recentDeck.value as DeckFrontmatter | null)?.events?.at(-1) ?? ''
-)
+const stats = computed(() => [
+  { value: deckCount.value,  label: 'Decks',       href: '#decks'   },
+  { value: slideCount.value, label: 'Slides',      href: '#decks'   },
+  { value: talkCount.value,  label: 'Deliveries',  href: '#history' },
+  { value: confCount.value,  label: 'Conferences', href: '#history' },
+])
 
 // Animated counters. The server renders the real numbers so crawlers, link
 // previews and no-JS visitors see them; the count-up only enhances that.
@@ -86,62 +87,59 @@ watch(stats, (val) => {
 </script>
 
 <template>
-  <section aria-labelledby="hero-heading" class="pt-28 pb-section-xl sm:pt-40 px-page-x lg:px-page-x-lg">
+  <section aria-labelledby="hero-heading" class="pt-28 pb-section-xl sm:pt-36 px-page-x lg:px-page-x-lg">
     <div class="max-w-page mx-auto">
-      <!--
-        The headline gets the page's largest type and the most air. Everything
-        below it steps down hard — that contrast is what makes this read as the
-        peak of the scroll rather than one more evenly-weighted band.
-      -->
-      <h1
-        id="hero-heading"
-        class="font-display text-6xl sm:text-7xl lg:text-8xl font-semibold text-[var(--sw-text-1)] text-balance max-w-[14ch]"
-      >
-        Talks that<br><em class="text-[var(--sw-primary)] not-italic">connect.</em>
-      </h1>
-
-      <p class="sw-section-lede mt-8 max-w-xl">
-        Browse, search, and share Reveal.js presentation decks — from meetups and conference stages to your screen.
-      </p>
-
-      <div class="flex flex-wrap gap-3 mt-10">
-        <a href="#decks" class="sw-btn-primary">Browse Decks</a>
-        <a href="#history" class="sw-btn-secondary">Speaker History</a>
-      </div>
-
-      <!-- Evidence sits below the claim, at a deliberately quieter volume. -->
-      <div class="mt-section-lg grid gap-6 lg:grid-cols-[1.4fr_1fr] lg:items-end">
-        <div ref="statsRef" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div
-            v-for="(stat, i) in stats"
-            :key="stat.label"
-            class="sw-stat-block"
+      <!-- Copy (7 cols) + stage photo (5 cols) from lg; stacked below. -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-y-10 lg:gap-x-12 items-center">
+        <div class="lg:col-span-7">
+          <h1
+            id="hero-heading"
+            class="font-display text-6xl sm:text-7xl lg:text-8xl font-semibold text-[var(--sw-text-1)] text-balance max-w-[14ch]"
           >
-            <p class="sw-stat-block__number" :aria-label="`${stat.value} ${stat.label}`">{{ displayValues[i] }}</p>
-            <p class="sw-stat-block__label" aria-hidden="true">{{ stat.label }}</p>
+            Talks that<br><em class="text-[var(--sw-primary)] not-italic">connect.</em>
+          </h1>
+
+          <p class="sw-section-lede mt-8 max-w-xl">
+            Browse, search, and share Reveal.js presentation decks — from meetups and conference stages to your screen.
+          </p>
+
+          <div class="flex flex-wrap gap-3 mt-10">
+            <a href="#decks" class="sw-btn-primary">Browse Decks</a>
+            <a href="#history" class="sw-btn-secondary">Speaker History</a>
           </div>
         </div>
 
-        <!--
-          Most-recent talk. Amber throughout, per the site's one colour rule:
-          emerald is the archive, amber is what's current or forthcoming.
-        -->
-        <NuxtLink
-          v-if="recentDeck"
-          :to="recentDeckUrl"
-          class="group block rounded-card border border-[var(--sw-accent)] bg-[var(--sw-surface)] p-5
-                 transition-[box-shadow,border-color] duration-base ease-out-smooth
-                 hover:shadow-lift focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--sw-focus-ring)]"
+        <figure class="lg:col-span-5 rounded-card border border-[var(--sw-border)] bg-[var(--sw-surface)] overflow-hidden">
+          <div class="aspect-[4/3] w-full bg-[var(--sw-surface-2)]">
+            <img
+              :src="stagePhotoSrc"
+              :alt="`Placeholder stage visual for ${speakerName} — replace with a real stage photo`"
+              width="800"
+              height="600"
+              loading="eager"
+              fetchpriority="high"
+              class="w-full h-full object-cover"
+            >
+          </div>
+          <figcaption class="flex items-center justify-between gap-4 px-4 py-3 border-t border-[var(--sw-border)] text-xs">
+            <span class="font-sans font-medium text-[var(--sw-text-1)] truncate">{{ speakerName }} · On Stage</span>
+            <span v-if="stageYears" class="font-mono text-[var(--sw-text-3)] tabular-nums shrink-0">{{ stageYears }}</span>
+          </figcaption>
+        </figure>
+      </div>
+
+      <!-- Linked stats sit below copy and photo at every breakpoint. -->
+      <div ref="statsRef" class="mt-section-lg grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <a
+          v-for="(stat, i) in stats"
+          :key="stat.label"
+          :href="stat.href"
+          :aria-label="`${stat.value} ${stat.label}`"
+          class="sw-stat-block block no-underline"
         >
-          <span class="sw-status sw-status--confirmed">
-            <span aria-hidden="true" class="w-1.5 h-1.5 rounded-pill bg-current" />
-            Most recent{{ recentConf ? ` · ${recentConf}` : '' }}
-          </span>
-          <h2 class="font-display text-2xl font-semibold text-[var(--sw-text-1)] leading-tight mt-3 text-pretty">
-            {{ recentDeck.title }}
-          </h2>
-          <span class="sw-deck-card__cta mt-4" aria-hidden="true">Open deck <span aria-hidden="true">→</span></span>
-        </NuxtLink>
+          <p class="sw-stat-block__number" aria-hidden="true">{{ displayValues[i] }}</p>
+          <p class="sw-stat-block__label" aria-hidden="true">{{ stat.label }}</p>
+        </a>
       </div>
     </div>
   </section>

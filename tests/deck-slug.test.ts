@@ -3,7 +3,6 @@ import { mountSuspended, mockNuxtImport } from '@nuxt/test-utils/runtime'
 import { deckSlug, withSlug } from '../utils/deck'
 import DeckCard from '../components/DeckCard.vue'
 import DecksSection from '../components/DecksSection.vue'
-import HeroSection from '../components/HeroSection.vue'
 import type { DeckFrontmatter } from '../types'
 
 // Nuxt Content v3 fills `id` with the source path, which is what produced
@@ -51,11 +50,8 @@ describe('deck URLs', () => {
     expect(deckLinks(wrapper.html())).toContain('/decks/networking-talk')
   })
 
-  it.each([
-    ['DecksSection', DecksSection],
-    ['HeroSection', HeroSection],
-  ])('%s turns v3 rows into /decks/<slug> links', async (_, component) => {
-    const wrapper = await mountSuspended(component)
+  it('DecksSection turns v3 rows into /decks/<slug> links', async () => {
+    const wrapper = await mountSuspended(DecksSection)
     // deckStore's useAsyncData isn't awaited, so cards land after mount.
     await vi.waitFor(() => expect(deckLinks(wrapper.html()).length).toBeGreaterThan(0))
     const links = deckLinks(wrapper.html())

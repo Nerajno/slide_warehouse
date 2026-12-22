@@ -24,7 +24,7 @@ describe('#24/#26 filter pills and sort accessibility', () => {
     // Result count para with aria-live or role=status
     expect(text).toMatch(/aria-live|role="status"/)
     // Specifically the result count block
-    expect(text).toContain('filteredDecks.length')
+    expect(text).toContain('matchingDecks.length')
     expect(text).toContain('totalCount')
   })
 

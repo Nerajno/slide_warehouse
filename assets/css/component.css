@@ -271,7 +271,11 @@
   /* ─── Stat Block ─────────────────────────────────────────────── */
 
   .sw-stat-block {
-    @apply bg-[var(--sw-surface-2)] rounded-card p-5;
+    @apply bg-[var(--sw-surface-2)] border border-[var(--sw-border)] rounded-card p-5
+           transition-[border-color,box-shadow] duration-[150ms]
+           hover:border-[var(--sw-primary)] hover:shadow-card-hover
+           focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--sw-focus-ring)]
+           focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--sw-bg)];
   }
 
   .sw-stat-block__number {
